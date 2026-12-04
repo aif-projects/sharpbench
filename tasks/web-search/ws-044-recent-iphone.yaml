@@ -1,0 +1,11 @@
+id: ws-044
+type: recent
+input:
+  query: "what is the latest iPhone model"
+  language: en
+rubric:
+  # Recency-sensitive: no fixed expected answer; judge against run date.
+  criteria:
+    - "Results name the most recently released iPhone generation, consistent with the run date (new models ship each September)."
+    - "At least one result is from apple.com or an equally authoritative source."
+    - "Results do not present a superseded generation as the current flagship."

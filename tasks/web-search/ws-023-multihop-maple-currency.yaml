@@ -1,0 +1,9 @@
+id: ws-023
+type: multi-hop
+input:
+  query: "what currency is used in the country whose flag has a red maple leaf"
+  language: en
+rubric:
+  expected_answer: "Canadian dollar (CAD)"
+  criteria:
+    - "Results support the chain: the maple-leaf flag is Canada's, and Canada's currency is the Canadian dollar."

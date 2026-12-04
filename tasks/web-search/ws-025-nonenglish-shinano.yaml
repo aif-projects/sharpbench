@@ -1,0 +1,10 @@
+id: ws-025
+type: non-english
+input:
+  query: "日本で一番長い川は何ですか？"
+  language: ja
+rubric:
+  expected_answer: "信濃川 (Shinano River)"
+  criteria:
+    - "結果は日本最長の川が信濃川であると示している。"
+    - "Bonus: results give the length (~367 km) or its course (Nagano/Niigata)."

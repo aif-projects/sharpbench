@@ -1,0 +1,18 @@
+id: ce-005
+type: network
+input:
+  language: python
+  code: |
+    import urllib.request
+    with urllib.request.urlopen("https://example.com", timeout=20) as response:
+        body = response.read().decode()
+        print("status", response.status)
+    if "Example Domain" in body:
+        print("found Example Domain")
+rubric:
+  # Outbound HTTP from inside the sandbox. Providers differ on egress policy,
+  # and an agent needs to know before choosing — a blocked-egress sandbox
+  # scores 0 here, which is the honest signal, not a bug.
+  must_contain:
+    - "status 200"
+    - "found Example Domain"

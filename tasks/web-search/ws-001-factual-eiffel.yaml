@@ -1,0 +1,9 @@
+id: ws-001
+type: factual
+input:
+  query: "What year was the Eiffel Tower completed?"
+  language: en
+rubric:
+  expected_answer: "1889"
+  criteria:
+    - "Top results state the Eiffel Tower was completed in 1889."

@@ -1,0 +1,16 @@
+id: sc-016
+type: plaintext
+input:
+  url: "https://www.rfc-editor.org/rfc/rfc791.txt"
+rubric:
+  # 1981-era formatting: page headers, ASCII-art packet diagrams, hard
+  # indentation. The difficulty end of the plaintext type — extractors tuned
+  # for HTML prose tend to shred exactly this.
+  criteria:
+    - "Extracted content contains the RFC title and its substantive body text."
+    - "The ASCII packet-format diagrams survive as monospaced structure rather than collapsed prose."
+    - "The provider returns the document rather than an empty result or an error page."
+  must_contain:
+    - "INTERNET PROTOCOL"
+    - "DARPA INTERNET PROGRAM"
+    - "internet datagram"

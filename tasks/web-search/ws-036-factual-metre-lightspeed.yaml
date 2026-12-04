@@ -1,0 +1,10 @@
+id: ws-036
+type: factual
+input:
+  query: "in what year was the metre redefined in terms of the speed of light"
+  language: en
+rubric:
+  expected_answer: "1983"
+  criteria:
+    - "Top results state the metre was redefined via the speed of light in 1983 (17th CGPM)."
+    - "Bonus: results give the definition (the distance light travels in 1/299,792,458 of a second)."

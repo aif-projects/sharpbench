@@ -1,0 +1,10 @@
+id: ws-048
+type: non-english
+input:
+  query: "भारत का राष्ट्रीय पशु कौन सा है?"
+  language: hi
+rubric:
+  expected_answer: "बाघ (Bengal tiger)"
+  criteria:
+    - "परिणाम बताते हैं कि भारत का राष्ट्रीय पशु बाघ (बंगाल टाइगर) है।"
+    - "Bonus: results give the scientific name (Panthera tigris) or mention Project Tiger."

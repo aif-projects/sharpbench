@@ -1,0 +1,17 @@
+id: sc-015
+type: plaintext
+input:
+  url: "https://raw.githubusercontent.com/python/cpython/v3.12.0/LICENSE"
+rubric:
+  # text/plain from a CDN, pinned to a git tag so the bytes can never change —
+  # an immutable live target (raw.githubusercontent.com serves no robots.txt,
+  # i.e. nothing is disallowed). gnu.org was considered and rejected: it 403s
+  # non-browser user agents, which would make the task measure UA spoofing.
+  criteria:
+    - "Extracted content contains the license history prose and the license terms."
+    - "The document's line structure and section headings are not destroyed."
+    - "The provider returns the document rather than an empty result or an error page."
+  must_contain:
+    - "A. HISTORY OF THE SOFTWARE"
+    - "Guido van Rossum"
+    - "Zero-Clause BSD license"

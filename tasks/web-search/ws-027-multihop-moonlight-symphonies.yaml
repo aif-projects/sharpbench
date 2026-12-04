@@ -1,0 +1,10 @@
+id: ws-027
+type: multi-hop
+input:
+  query: "how many symphonies did the composer of the Moonlight Sonata complete"
+  language: en
+rubric:
+  expected_answer: "9"
+  criteria:
+    - "Results support the chain: the Moonlight Sonata was composed by Beethoven, and Beethoven completed nine symphonies."
+    - "Results that establish both facts without stating the count together still satisfy the chain."

@@ -1,0 +1,10 @@
+id: ws-012
+type: factual
+input:
+  query: "Who discovered penicillin and in what year?"
+  language: en
+rubric:
+  expected_answer: "Alexander Fleming, 1928"
+  criteria:
+    - "Top results attribute the discovery of penicillin to Alexander Fleming."
+    - "Top results date the discovery to 1928."

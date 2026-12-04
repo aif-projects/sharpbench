@@ -1,0 +1,19 @@
+id: sc-001
+type: static-docs
+input:
+  url: "https://docs.python.org/3/library/sqlite3.html"
+rubric:
+  # Dense technical reference: the baseline every provider should clear.
+  criteria:
+    - "Extracted content includes the sqlite3 module description and its connect() documentation."
+    - "Code examples are preserved as readable text, not dropped or mangled into prose."
+    - "Sidebar navigation, the table-of-contents chrome, and footer links are excluded from the body."
+  # Deterministic floor (hybrid): plain prose runs verified contiguous in the
+  # source — never assert into code examples (highlighting spans break
+  # contiguity in markdown output) and never assert the page title (some
+  # providers correctly return it in the `title` field, which the body-field
+  # checks don't read; measured on jina 2026-08-14).
+  must_contain:
+    - "provides an SQL interface compliant with the DB-API 2.0 specification"
+    - "lightweight disk-based database"
+    - "Connection objects"

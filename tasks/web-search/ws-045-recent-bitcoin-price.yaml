@@ -1,0 +1,12 @@
+id: ws-045
+type: recent
+input:
+  query: "current Bitcoin price in USD"
+  language: en
+rubric:
+  # Recency-sensitive and fast-moving: this task measures freshness, not the
+  # number itself. No fixed expected answer; judge against run date.
+  criteria:
+    - "Results give a BTC/USD price that is presented as current, with a date or timestamp near the run date."
+    - "At least one result is from a live market source (exchange, market-data site, or financial news)."
+    - "Results do not present a price from a clearly earlier period as if it were current."

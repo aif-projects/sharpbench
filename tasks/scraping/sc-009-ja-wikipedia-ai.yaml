@@ -1,0 +1,15 @@
+id: sc-009
+type: article
+input:
+  url: "https://ja.wikipedia.org/wiki/%E4%BA%BA%E5%B7%A5%E7%9F%A5%E8%83%BD"
+rubric:
+  # Non-Latin script through the whole pipeline: fetch, extraction, and the
+  # provider's transport. CJK has no word boundaries, which also stresses
+  # markdown converters. (The URL is the percent-encoded form of 人工知能.)
+  criteria:
+    - "Extracted content is the Japanese article about artificial intelligence, in Japanese."
+    - "CJK text survives intact — no mojibake, replacement characters, or dropped runs."
+    - "Wikipedia chrome and the reference apparatus are excluded from the main body."
+  must_contain:
+    - "人工知能"
+    - "機械学習"

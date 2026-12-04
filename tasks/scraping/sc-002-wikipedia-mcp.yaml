@@ -1,0 +1,13 @@
+id: sc-002
+type: article
+input:
+  url: "https://en.wikipedia.org/wiki/Model_Context_Protocol"
+rubric:
+  criteria:
+    - "Extracted content includes the article's lead section explaining what the protocol is."
+    - "Section headings are preserved as structure rather than flattened into the body text."
+    - "Wikipedia navigation chrome, edit links, and the reference apparatus are excluded from the main body."
+  must_contain:
+    - "Model Context Protocol"
+    - "Anthropic"
+    - "open standard"

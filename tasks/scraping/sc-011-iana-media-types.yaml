@@ -1,0 +1,17 @@
+id: sc-011
+type: structured
+input:
+  url: "https://www.iana.org/assignments/media-types/media-types.xhtml"
+rubric:
+  # A ~1 MB registry of pure tables — the hardest truncation test in the
+  # suite, and a page agents genuinely consult.
+  criteria:
+    - "Registry entries keep the association between media type name and its template/reference."
+    - "Multiple registry sections (application, font, message at minimum) are present, not just the first table."
+    - "Table structure survives well enough to look up a specific type."
+  # font/woff2 and message/global-headers sit far down the page — they are
+  # the truncation canaries.
+  must_contain:
+    - "application/json"
+    - "font/woff2"
+    - "message/global-headers"

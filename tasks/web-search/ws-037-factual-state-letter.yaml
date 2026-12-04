@@ -1,0 +1,10 @@
+id: ws-037
+type: factual
+input:
+  query: "which letter of the alphabet does not appear in any US state name"
+  language: en
+rubric:
+  expected_answer: "Q"
+  criteria:
+    - "Top results state that Q is the only letter absent from all 50 US state names."
+    - "Results claiming additional absent letters (J and Z appear in New Jersey and Arizona) do not satisfy the criterion."

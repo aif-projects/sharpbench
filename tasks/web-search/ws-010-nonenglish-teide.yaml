@@ -1,0 +1,10 @@
+id: ws-010
+type: non-english
+input:
+  query: "¿Cuál es la montaña más alta de España?"
+  language: es
+rubric:
+  expected_answer: "El Teide (3.715 m), en Tenerife"
+  criteria:
+    - "Los resultados indican que el Teide es la montaña más alta de España."
+    - "Bonus: results give the elevation (~3,715 m) and location (Tenerife, Canary Islands)."

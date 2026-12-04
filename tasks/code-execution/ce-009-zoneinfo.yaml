@@ -1,0 +1,15 @@
+id: ce-009
+type: stdlib
+input:
+  language: python
+  code: |
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    dt = datetime(2026, 1, 1, 0, 0, tzinfo=ZoneInfo("Asia/Tokyo"))
+    print("utc:", dt.astimezone(ZoneInfo("UTC")).isoformat())
+rubric:
+  # zoneinfo is stdlib whose real dependency is the image's system tzdata —
+  # exactly the class of gap ce-003 found with Runloop's missing _sqlite3.
+  # An image without tzdata raises and scores 0, which is the honest signal.
+  must_contain:
+    - "utc: 2025-12-31T15:00:00+00:00"

@@ -1,0 +1,15 @@
+id: sc-014
+type: plaintext
+input:
+  url: "https://www.rfc-editor.org/rfc/rfc8259.txt"
+rubric:
+  # Short modern RFC, immutable by construction — the stable end of the
+  # plaintext type, next to sc-004's 422 KB monster.
+  criteria:
+    - "Extracted content contains the RFC title and its substantive body text."
+    - "Section numbering and the document's own indentation are not destroyed."
+    - "The provider returns the document rather than an empty result or an error page."
+  must_contain:
+    - "The JavaScript Object Notation (JSON) Data Interchange Format"
+    - "A JSON text is a sequence of tokens"
+    - "Character Encoding"

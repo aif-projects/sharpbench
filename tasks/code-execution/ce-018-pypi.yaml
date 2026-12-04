@@ -1,0 +1,18 @@
+id: ce-018
+type: network
+input:
+  language: python
+  code: |
+    import json, urllib.request
+    with urllib.request.urlopen(
+        "https://pypi.org/pypi/pip/json", timeout=20
+    ) as response:
+        info = json.load(response)["info"]
+    print("pypi ok", info["name"])
+rubric:
+  # PyPI reachability as its own signal: a sandbox that allowlists the
+  # package index while blocking general egress (Daytona's measured policy,
+  # 2026-08-04) passes here and fails ce-005/ce-017 — the granularity an
+  # agent choosing a provider actually needs.
+  must_contain:
+    - "pypi ok pip"

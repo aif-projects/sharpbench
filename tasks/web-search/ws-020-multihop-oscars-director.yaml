@@ -1,0 +1,9 @@
+id: ws-020
+type: multi-hop
+input:
+  query: "who directed the film that won Best Picture at the 1994 Academy Awards"
+  language: en
+rubric:
+  expected_answer: "Steven Spielberg"
+  criteria:
+    - "Results support the chain: Schindler's List won Best Picture at the 1994 ceremony, and it was directed by Steven Spielberg."

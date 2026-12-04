@@ -1,0 +1,9 @@
+id: ws-013
+type: factual
+input:
+  query: "speed of light in a vacuum in meters per second"
+  language: en
+rubric:
+  expected_answer: "299,792,458 m/s"
+  criteria:
+    - "Top results state the speed of light in a vacuum as 299,792,458 m/s (or ~3×10^8 m/s with the exact value present)."

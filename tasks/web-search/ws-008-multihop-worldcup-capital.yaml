@@ -1,0 +1,9 @@
+id: ws-008
+type: multi-hop
+input:
+  query: "capital city of the country that won the 2022 FIFA World Cup"
+  language: en
+rubric:
+  expected_answer: "Buenos Aires"
+  criteria:
+    - "Results support the chain: Argentina won the 2022 World Cup, and its capital is Buenos Aires."

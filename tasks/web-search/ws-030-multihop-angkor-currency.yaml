@@ -1,0 +1,10 @@
+id: ws-030
+type: multi-hop
+input:
+  query: "what currency is used in the country where Angkor Wat is located"
+  language: en
+rubric:
+  expected_answer: "Cambodian riel"
+  criteria:
+    - "Results support the chain: Angkor Wat is in Cambodia, and Cambodia's currency is the riel (KHR)."
+    - "Bonus: results note the US dollar also circulates widely in Cambodia."

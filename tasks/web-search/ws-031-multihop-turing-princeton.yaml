@@ -1,0 +1,10 @@
+id: ws-031
+type: multi-hop
+input:
+  query: "what year was the university founded where Alan Turing earned his PhD"
+  language: en
+rubric:
+  expected_answer: "1746"
+  criteria:
+    - "Results support the chain: Turing earned his PhD at Princeton University (1938), and Princeton was founded in 1746 (as the College of New Jersey)."
+    - "Results that establish both facts without combining them still satisfy the chain."

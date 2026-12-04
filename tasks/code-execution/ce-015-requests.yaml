@@ -1,0 +1,25 @@
+id: ce-015
+type: packages
+input:
+  language: python
+  code: |
+    import subprocess, sys
+    install = subprocess.run(
+        [sys.executable, "-m", "pip", "install", "--quiet", "requests"],
+        capture_output=True, text=True,
+    )
+    print("install_exit", install.returncode)
+    use = subprocess.run(
+        [sys.executable, "-c",
+         "import requests; print('requests import ok', requests.__name__)"],
+        capture_output=True, text=True,
+    )
+    print(use.stdout, end="")
+rubric:
+  # The most-installed package on PyPI, with its four-package dependency
+  # tree resolved in one go. Import-only use, so beyond the PyPI access every
+  # packages task needs, the score does not depend on general egress policy
+  # (ce-018 measures that separately).
+  must_contain:
+    - "install_exit 0"
+    - "requests import ok requests"

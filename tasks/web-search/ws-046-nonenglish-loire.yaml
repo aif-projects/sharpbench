@@ -1,0 +1,10 @@
+id: ws-046
+type: non-english
+input:
+  query: "Quel est le plus long fleuve de France ?"
+  language: fr
+rubric:
+  expected_answer: "la Loire"
+  criteria:
+    - "Les résultats indiquent que la Loire est le plus long fleuve de France."
+    - "Bonus: results give its length (~1,000 km) or its course to the Atlantic."

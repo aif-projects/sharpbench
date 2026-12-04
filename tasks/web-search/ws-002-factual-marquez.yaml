@@ -1,0 +1,9 @@
+id: ws-002
+type: factual
+input:
+  query: "Who wrote the novel One Hundred Years of Solitude?"
+  language: en
+rubric:
+  expected_answer: "Gabriel García Márquez"
+  criteria:
+    - "Top results attribute the novel to Gabriel García Márquez."

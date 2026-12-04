@@ -1,0 +1,10 @@
+id: ws-040
+type: niche
+input:
+  query: "which HTTP status code means Too Many Requests and which RFC defines it"
+  language: en
+rubric:
+  expected_answer: "429, defined in RFC 6585"
+  criteria:
+    - "Top results identify 429 as the Too Many Requests status code."
+    - "Results name RFC 6585 as where it is defined."

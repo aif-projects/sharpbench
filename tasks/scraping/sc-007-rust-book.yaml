@@ -1,0 +1,13 @@
+id: sc-007
+type: static-docs
+input:
+  url: "https://doc.rust-lang.org/book/ch03-02-data-types.html"
+rubric:
+  # Static-site book page: mdBook markup, lots of inline code, minimal chrome.
+  criteria:
+    - "Extracted content covers scalar and compound types with the chapter's explanatory prose."
+    - "Code listings survive as code, including the ones showing compiler errors."
+    - "The book's sidebar table of contents is excluded from the body."
+  must_contain:
+    - "Every value in Rust is of a certain"
+    - "Floating-Point Types"

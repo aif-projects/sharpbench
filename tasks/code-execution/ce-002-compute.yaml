@@ -1,0 +1,15 @@
+id: ce-002
+type: compute
+input:
+  language: python
+  code: |
+    total = 0
+    for n in range(2, 10000):
+        if all(n % d for d in range(2, int(n ** 0.5) + 1)):
+            total += n
+    print(f"prime_sum={total}")
+rubric:
+  # CPU-bound with one checkable answer (verified: 5736396) — measures actual
+  # execution speed, not just startup.
+  must_contain:
+    - "prime_sum=5736396"

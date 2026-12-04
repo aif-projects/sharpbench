@@ -1,0 +1,9 @@
+id: ws-019
+type: niche
+input:
+  query: "Unicode code point for the snowman character"
+  language: en
+rubric:
+  expected_answer: "U+2603"
+  criteria:
+    - "Top results state the snowman character (☃) is U+2603."

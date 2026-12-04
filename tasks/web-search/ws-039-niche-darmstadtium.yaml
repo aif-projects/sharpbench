@@ -1,0 +1,10 @@
+id: ws-039
+type: niche
+input:
+  query: "what is the atomic number of darmstadtium"
+  language: en
+rubric:
+  expected_answer: "110"
+  criteria:
+    - "Top results state darmstadtium (Ds) has atomic number 110."
+    - "Bonus: results note it was first synthesized in Darmstadt, Germany (1994)."

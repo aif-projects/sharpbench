@@ -1,0 +1,17 @@
+id: ce-013
+type: stdlib
+input:
+  language: python
+  code: |
+    import hashlib, json
+    obj = {"items": [{"i": i, "sq": i * i, "name": f"row-{i}"} for i in range(1000)]}
+    s = json.dumps(obj, sort_keys=True)
+    print("json_len", len(s))
+    print("json_sha", hashlib.sha256(s.encode()).hexdigest()[:12])
+rubric:
+  # JSON serialization at tool-payload size — the most common thing agent
+  # code does with its output. sort_keys pins the byte stream, so the digest
+  # is stable across Python versions (verified locally).
+  must_contain:
+    - "json_len 44328"
+    - "json_sha 8b363ecfc17e"

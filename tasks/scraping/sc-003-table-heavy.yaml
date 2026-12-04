@@ -1,0 +1,18 @@
+id: sc-003
+type: structured
+input:
+  url: "https://en.wikipedia.org/wiki/List_of_HTTP_status_codes"
+rubric:
+  # Tables are where extraction quality actually separates: many providers
+  # flatten them into unusable prose.
+  criteria:
+    - "Status codes and their names are both present and remain associated with each other."
+    - "Tabular or list structure is preserved well enough that a reader can tell which name belongs to which code."
+    - "Content covers multiple status-code classes (at least 2xx, 4xx, and 5xx), not just the start of the page."
+  # Single-cell strings on purpose: a phrase spanning table cells breaks on
+  # markdown pipes. The deep entries (511 is near the page's end) catch
+  # truncation.
+  must_contain:
+    - "I'm a teapot"
+    - "Payload Too Large"
+    - "Network Authentication Required"

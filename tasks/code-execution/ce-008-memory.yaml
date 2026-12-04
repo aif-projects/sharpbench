@@ -1,0 +1,15 @@
+id: ce-008
+type: compute
+input:
+  language: python
+  code: |
+    values = list(range(2_000_000))
+    print("alloc_sum", sum(values), "n", len(values))
+rubric:
+  # ~150 MB of live objects — modest on purpose: it checks that a default
+  # sandbox handles a routine in-memory workload without hunting for the OOM
+  # boundary. Default tier sizes differ by provider, and price already
+  # captures that (resource-tier fairness, design doc §7).
+  must_contain:
+    - "alloc_sum 1999999000000"
+    - "n 2000000"

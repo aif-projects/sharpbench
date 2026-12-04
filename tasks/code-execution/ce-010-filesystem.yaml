@@ -1,0 +1,22 @@
+id: ce-010
+type: stdlib
+input:
+  language: python
+  code: |
+    import pathlib, subprocess
+    root = pathlib.Path("/tmp/bench_files")
+    root.mkdir(exist_ok=True)
+    for i in range(200):
+        (root / f"f{i:03}.txt").write_text(str(i))
+    listing = subprocess.run(
+        ["sh", "-c", "ls /tmp/bench_files | wc -l"],
+        capture_output=True, text=True,
+    )
+    print("files", listing.stdout.strip())
+    print("sum", sum(int(p.read_text()) for p in root.glob("*.txt")))
+rubric:
+  # Many small files plus a shell pipeline — filesystem behaviour and the
+  # presence of a POSIX shell, both of which agent tool-use assumes.
+  must_contain:
+    - "files 200"
+    - "sum 19900"

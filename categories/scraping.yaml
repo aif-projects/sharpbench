@@ -1,0 +1,100 @@
+# Category 2. Five providers, sixteen tasks (expanded from the four-task
+# Phase 1 suite 2026-08-14; self-hosted pinned fixtures remain the open half
+# of the target policy).
+# Target policy (docs/design-multi-category.md §6.1): public permissive pages
+# plus pinned self-hosted fixtures; no anti-bot-protected commercial sites.
+# Where a live URL can be effectively frozen, prefer it: versioned docs paths,
+# RFCs, and tag-pinned raw files are immutable in practice.
+# brightdata additionally needs BRIGHTDATA_ZONE; `run --skip-missing` warns and
+# continues without it, which is what nightly uses.
+name: scraping
+providers: [firecrawl, jina, scrapingbee, brightdata, nimble-extract]
+task_glob: tasks/scraping/*.yaml
+task_input:
+  required: [url]
+# A scrape returns one document, so `results` is a one-element list — the
+# container stays uniform so runner, store and judge stay branch-free.
+# `render: body` marks the long field the judge truncates.
+result_schema:
+  fields:
+    - {name: url,         type: string}
+    - {name: content,     type: string,  render: body}
+    - {name: title,       type: string,  optional: true}
+    - {name: status_code, type: integer, optional: true}
+# Published 2026-11-24 (Rishabh's sign-off). It was `preview` from launch;
+# the two reasons recorded for holding it there on 2026-08-24 have both
+# closed: scrapingbee's two wholly unjudged batches aged out of the window
+# with no repeat, and its 0.00 on plaintext is understood and stated as a
+# caveat below (a configuration result, not a ceiling). What is NOT settled
+# stays in the caveats and in every response — the top pair still overlaps.
+maturity: published
+caveats:
+  # Rank positions drift night to night inside a measured overlap, so a
+  # caveat naming "ranks 1-2" was contradicted by its own page within a week
+  # (red-team 2026-08-31) — describe the overlapping *providers*, and point
+  # at the live per-pair verdicts for tonight's order.
+  - "Ordering at the top is not settled — the measured noise floor leaves
+     firecrawl and jina overlapping across the served window, and
+     single-night ranks drift inside that overlap; the stability panel and
+     each result's separated_from_next carry the per-pair verdicts for the
+     batch you are looking at."
+  - "Targets are live public URLs — not pinned fixtures, so scores move when
+     the pages do, and the suite deliberately excludes anti-bot-protected
+     commercial sites: measuring who best defeats bot protection is a
+     different product. Where possible the suite pins content anyway
+     (versioned docs paths, RFCs, tag-pinned raw files)."
+  - "Each provider runs one fixed, persisted configuration — no per-task mode
+     fallback, because silently swapping modes would insert our own
+     extraction into the comparison. A zero can therefore score a
+     configuration, not a ceiling: scrapingbee's markdown-extraction mode
+     returns empty for non-HTML documents, which is why it scores 0.00 on
+     plaintext tasks while the raw fetch succeeds."
+  - "Latency is vantage-dependent — measured from the benchmark host (GitHub
+     Actions runners); treat it as comparable between providers, not as an
+     absolute you will reproduce."
+  - "Rankings invert sharply by task type in this category — pass task_type
+     instead of relying on the blended answer."
+  - "The quality instrument changed 2026-08-14 — deterministic content checks
+     (50%) blended with the LLM judge (50%); scores before and after that
+     date are not directly comparable."
+  # The firecrawl adapter sent no maxAge until PR #128; its stored latency up
+  # to then is Firecrawl's cache answering (14 of 16 suite URLs, measured
+  # 2026-11-25). Without this a reader sees its latency step up overnight
+  # with no reason given. PROJECT.md decisions log, 2026-11-25.
+  - "Firecrawl's latency measurement changed after 2026-11-25 — batches
+     through that date ran on Firecrawl's defaults, which answer a repeat
+     request from a two-day cache shared across its customers, so most calls
+     were cache hits; later batches ask for a fresh scrape (maxAge 0), which
+     is slower. Its latency before and after is not directly comparable, and
+     a call on Firecrawl's defaults for a recently scraped page will be
+     faster than the figure here."
+scoring:
+  quality:
+    # hybrid (2026-08-14, with the 16-task expansion — the flip PROJECT item 4
+    # planned): must_contain checks verify the content actually came back (the
+    # objective floor, free and deterministic), the LLM judge scores what
+    # assertions cannot — structure preservation, chrome exclusion, fidelity.
+    method: hybrid
+    checks_weight: 0.5
+    judge_model: claude-opus-5
+    # v3 is textually identical to v2 (published version files are immutable —
+    # separate files on purpose). Bumped 2026-08-10 with the degenerate-judgment
+    # remediation: scraping had five junk rows of the same class as web-search's
+    # (jina/firecrawl/scrapingbee, 07-30..08-03), superseded by v3 re-judgments.
+    judge_prompt_version: v3
+  latency:
+    percentiles: [50, 95]
+    reference_max_ms: 30000    # scraping fetches and renders a page; search does not
+  cost:
+    normalize_per_calls: 1000
+    reference_max_usd_per_1k: 20.0
+  reliability:
+    min_runs_per_pair: 3
+    # Unlike search, failures here are expected and informative (rate limits,
+    # geo-variance, site changes) — see §6.2 and open decision §8.6.
+  composite:
+    weights:
+      quality: 0.5
+      latency: 0.2
+      cost: 0.15
+      reliability: 0.15

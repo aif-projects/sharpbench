@@ -1,0 +1,10 @@
+id: ws-041
+type: niche
+input:
+  query: "what is the E number of monosodium glutamate"
+  language: en
+rubric:
+  expected_answer: "E621"
+  criteria:
+    - "Top results state monosodium glutamate (MSG) is E621."
+    - "Bonus: results identify it as a flavour enhancer in the E600 range."

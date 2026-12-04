@@ -1,0 +1,18 @@
+id: ce-019
+type: network
+input:
+  language: python
+  code: |
+    import socket, ssl
+    with socket.create_connection(("example.com", 443), timeout=20) as sock:
+        print("tcp connect ok")
+        context = ssl.create_default_context()
+        with context.wrap_socket(sock, server_hostname="example.com") as tls:
+            print("tls ok", tls.version() is not None)
+rubric:
+  # Raw TCP plus a TLS handshake, no urllib — separates true network egress
+  # from an HTTP-proxy-shaped allowance, and exercises the CA bundle the
+  # image ships.
+  must_contain:
+    - "tcp connect ok"
+    - "tls ok True"

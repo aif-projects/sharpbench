@@ -1,0 +1,16 @@
+id: ce-006
+type: compute
+input:
+  language: python
+  code: |
+    import hashlib
+    d = b"seed-42"
+    for _ in range(200_000):
+        d = hashlib.sha256(d).digest()
+    print("chain", hashlib.sha256(d).hexdigest()[:16])
+rubric:
+  # Hash-chain workload: strictly sequential, so it measures single-core
+  # throughput rather than parallelism. Expected digest verified locally
+  # (sha256 is version-independent).
+  must_contain:
+    - "chain 0994a7d9f3ea58c5"

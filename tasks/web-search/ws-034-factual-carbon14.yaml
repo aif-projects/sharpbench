@@ -1,0 +1,10 @@
+id: ws-034
+type: factual
+input:
+  query: "what is the half-life of carbon-14"
+  language: en
+rubric:
+  expected_answer: "about 5,730 years"
+  criteria:
+    - "Top results state the half-life of carbon-14 as approximately 5,730 years (5,700–5,760 accepted)."
+    - "Bonus: results connect it to radiocarbon dating."

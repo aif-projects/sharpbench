@@ -1,0 +1,10 @@
+id: ws-026
+type: multi-hop
+input:
+  query: "what is the national bird of the country where Machu Picchu is located"
+  language: en
+rubric:
+  expected_answer: "Andean cock-of-the-rock"
+  criteria:
+    - "Results support the chain: Machu Picchu is in Peru, and Peru's national bird is the Andean cock-of-the-rock (Rupicola peruviana)."
+    - "Results naming the Andean condor instead do not satisfy the chain — the condor is a common confusion, not Peru's national bird."

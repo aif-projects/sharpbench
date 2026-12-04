@@ -1,0 +1,19 @@
+id: ce-020
+type: compute
+input:
+  language: python
+  code: |
+    import hashlib
+    values = [
+        int.from_bytes(hashlib.sha256(str(i).encode()).digest()[:4], "big")
+        for i in range(50_000)
+    ]
+    values.sort()
+    print("sorted", values[0], values[24999], values[-1])
+rubric:
+  # Allocation-heavy sort over hash-derived pseudorandom data — random
+  # enough to exercise the sort, but with no dependency on the random
+  # module's cross-version reproducibility promises. Expected values
+  # verified locally.
+  must_contain:
+    - "sorted 172495 2145771767 4294938325"

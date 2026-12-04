@@ -1,0 +1,20 @@
+id: sc-005
+type: static-docs
+input:
+  url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404"
+rubric:
+  # MDN's chrome is heavy (sidebar tree, breadcrumbs, feedback widgets) —
+  # boilerplate removal is most of the grade here.
+  criteria:
+    - "Extracted content explains what a 404 response means and when servers send it."
+    - "The example HTTP exchange is preserved as readable text."
+    - "The sidebar navigation tree, breadcrumbs, and footer are excluded from the body."
+  # The lead sentence's first half is hyperlinked ("client error response"),
+  # so the assertion starts after the link — a fragment spanning a markdown
+  # link boundary fails on every provider. (And verify fragments against the
+  # rendered body, not the raw HTML: the full sentence appears contiguously
+  # in the page's meta description, which is what made the longer fragment
+  # look safe. Measured on all four providers 2026-08-14.)
+  must_contain:
+    - "404 Not Found"
+    - "status code indicates that the server cannot find the requested resource"

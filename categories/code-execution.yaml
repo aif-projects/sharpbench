@@ -1,0 +1,80 @@
+# Category 3. Three providers, twenty tasks (expanded from the five-task
+# Phase 1 suite 2026-08-14; runloop retired 2026-11-17, see below) — see docs/design-code-execution.md for the
+# choice, the axes, and what this deliberately is not (LLM code-gen
+# benchmarking, security auditing).
+# Quality is deterministic (rubric-checks): "did the program's expected output
+# come back" is a substring test, so no judge model runs and the category's
+# marginal judge cost is zero.
+name: code-execution
+# runloop was benchmarked here from 2026-08-05 and retired 2026-11-17: the
+# company wound down (its own docs banner; support ended 2026-11-13) and the
+# API failed 20 of 20 tasks that night. Removed rather than left to score 0%
+# reliability, which would read as a live service that is broken. The adapter
+# stays in providers/sandboxes.py so stored and archived batches remain
+# attributable; its history is not rewritten.
+providers: [e2b, daytona, modal]
+task_glob: tasks/code-execution/*.yaml
+task_input:
+  required: [code]
+  optional: [language]
+# One execution returns one result row. Daytona reports a single combined
+# output stream, which is why stderr is optional.
+result_schema:
+  fields:
+    - {name: stdout,    type: string, render: body}
+    - {name: stderr,    type: string, optional: true}
+    - {name: exit_code, type: integer}
+# published 2026-08-24 (Rishabh's call) on the measured noise floor: 11
+# twenty-task nights, quality deterministic night over night, two stable
+# groups with the within-group pairs disclosed as unresolved — see
+# docs/noise-floor-2026-08.md "The preview categories" and PROJECT.md item 4.
+maturity: published
+caveats:
+  - "Runloop is no longer benchmarked (retired 2026-11-17): the company
+     announced it was winding down its services, with support for existing
+     customers ending 2026-11-13. Batches up to its retirement still carry
+     its measured results, which describe a service that no longer exists —
+     do not select it."
+  # Never pin an ordering claim to prose: the 2026-08-24 noise floor had
+  # modal and e2b trading first place, this caveat said so, and by 2026-09-08
+  # e2b had led every one of the 16 served batches with the API marking the
+  # pair separated — the page contradicted its own caveat (the red-team
+  # 2026-08-31 class). State the mechanism, and point at the live verdict.
+  - "Top-pair separation is a live verdict, not a fixed order — where two
+     providers both pass every check, the gap between them is latency and cost
+     alone, small enough that the noise floor measured 2026-08-24 had the pair
+     trading first place; the stability panel and each result's
+     separated_from_next carry the per-pair verdict for the batch you are
+     looking at."
+  - "Latency covers the full lifecycle an agent pays for — create, execute,
+     teardown — measured from the benchmark host. Warm-pool or snapshot reuse
+     is each provider's own optimization and shows up as their number."
+  - "Cost is per second of measured lifetime — priced from each provider's
+     published per-resource rates at its default sandbox size, except daytona,
+     whose Linux rates are not published: its price is derived from
+     third-party parity reporting and flagged approximate in the per-run
+     pricing snapshot. Sizes are recorded per run but are not identical
+     across providers."
+  - "Most tasks pass on every provider — quality separation comes from the
+     minority that probe environment limits (network egress, image contents,
+     process primitives). The per-task heatmap shows exactly which checks
+     separate the field."
+scoring:
+  quality:
+    method: rubric-checks    # deterministic assertions; no LLM judge runs
+  latency:
+    percentiles: [50, 95]
+    reference_max_ms: 20000  # a sandbox taking 20s to run hello-world scores 0
+  cost:
+    normalize_per_calls: 1000
+    reference_max_usd_per_1k: 1.0   # $ per 1k sandbox-seconds; ~$3.6/hr scores 0
+  reliability:
+    min_runs_per_pair: 3
+    # Create failures, capacity errors and timeouts are expected here in a
+    # way search never showed — this axis should discriminate early.
+  composite:
+    weights:
+      quality: 0.5
+      latency: 0.2
+      cost: 0.15
+      reliability: 0.15

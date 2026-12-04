@@ -1,0 +1,10 @@
+id: ws-032
+type: multi-hop
+input:
+  query: "how many time zones does the country that invented the bullet train have"
+  language: en
+rubric:
+  expected_answer: "1"
+  criteria:
+    - "Results support the chain: the bullet train (Shinkansen) was invented in Japan, and Japan uses a single time zone (JST, UTC+9)."
+    - "Results that establish both facts without combining them still satisfy the chain."

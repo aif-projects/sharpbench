@@ -1,0 +1,15 @@
+id: sc-008
+type: article
+input:
+  url: "https://en.wikipedia.org/wiki/HTTP"
+rubric:
+  # A long, link-dense technical article — the lead is almost entirely
+  # hyperlinked, which is exactly what makes clean extraction hard.
+  criteria:
+    - "Extracted content includes the lead section describing what HTTP is and its history."
+    - "Section structure (History, HTTP versions, Example session) is preserved."
+    - "Infobox, navboxes, and the reference apparatus are excluded from the main body."
+  must_contain:
+    - "Hypertext Transfer Protocol"
+    - "Tim Berners-Lee"
+    - "name-based virtual hosts ought to disable support"

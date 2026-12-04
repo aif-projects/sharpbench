@@ -1,0 +1,17 @@
+id: ce-003
+type: stdlib
+input:
+  language: python
+  code: |
+    import sqlite3
+    conn = sqlite3.connect("/tmp/bench.db")
+    conn.execute("CREATE TABLE t (v INTEGER)")
+    conn.executemany("INSERT INTO t VALUES (?)", [(i,) for i in range(1, 6)])
+    conn.commit()
+    rows, total = conn.execute("SELECT COUNT(*), SUM(v) FROM t").fetchone()
+    print(f"rows={rows} total={total}")
+rubric:
+  # Standard-library + filesystem work inside the sandbox — where container
+  # vs microVM differences surface.
+  must_contain:
+    - "rows=5 total=15"

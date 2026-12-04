@@ -1,0 +1,10 @@
+id: ws-038
+type: niche
+input:
+  query: "what Unicode code point is the interrobang"
+  language: en
+rubric:
+  expected_answer: "U+203D"
+  criteria:
+    - "Top results give the interrobang's code point as U+203D."
+    - "Bonus: results place it in the General Punctuation block or show the glyph (‽)."

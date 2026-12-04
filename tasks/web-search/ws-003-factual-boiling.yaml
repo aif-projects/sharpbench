@@ -1,0 +1,9 @@
+id: ws-003
+type: factual
+input:
+  query: "boiling point of water at sea level in Fahrenheit"
+  language: en
+rubric:
+  expected_answer: "212°F"
+  criteria:
+    - "Top results state water boils at 212 degrees Fahrenheit (100°C) at sea level."

@@ -1,0 +1,14 @@
+id: ce-007
+type: compute
+input:
+  language: python
+  code: |
+    import math
+    print("digitsum", sum(int(c) for c in str(math.factorial(1000))))
+rubric:
+  # Big-integer arithmetic with one checkable answer (verified: 10539).
+  # 1000! has 2568 digits — deliberately inside CPython's 4300-digit
+  # int->str conversion limit, so the task measures arithmetic rather than
+  # a PYTHONINTMAXSTRDIGITS setting.
+  must_contain:
+    - "digitsum 10539"

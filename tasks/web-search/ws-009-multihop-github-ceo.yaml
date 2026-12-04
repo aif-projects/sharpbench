@@ -1,0 +1,10 @@
+id: ws-009
+type: multi-hop
+input:
+  query: "current CEO of the company that acquired GitHub in 2018"
+  language: en
+rubric:
+  # Second hop is recency-sensitive (current CEO), so criteria over fixed answer.
+  criteria:
+    - "Results support the first hop: Microsoft acquired GitHub in 2018."
+    - "Results name Microsoft's current CEO as of the run date."

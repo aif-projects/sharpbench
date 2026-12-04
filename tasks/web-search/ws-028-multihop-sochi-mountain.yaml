@@ -1,0 +1,10 @@
+id: ws-028
+type: multi-hop
+input:
+  query: "what is the highest mountain in the country that hosted the 2014 Winter Olympics"
+  language: en
+rubric:
+  expected_answer: "Mount Elbrus (5,642 m)"
+  criteria:
+    - "Results support the chain: the 2014 Winter Olympics were held in Sochi, Russia, and Russia's highest mountain is Mount Elbrus."
+    - "Bonus: results give the elevation (~5,642 m) or note Elbrus is also Europe's highest peak."

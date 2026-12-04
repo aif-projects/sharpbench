@@ -1,0 +1,9 @@
+id: ws-021
+type: multi-hop
+input:
+  query: "official currency of the country where Mount Kilimanjaro is located"
+  language: en
+rubric:
+  expected_answer: "Tanzanian shilling (TZS)"
+  criteria:
+    - "Results support the chain: Mount Kilimanjaro is in Tanzania, whose currency is the Tanzanian shilling."

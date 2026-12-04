@@ -1,0 +1,10 @@
+id: ws-006
+type: niche
+input:
+  query: "default TCP port for the MQTT protocol"
+  language: en
+rubric:
+  expected_answer: "1883 (8883 for TLS)"
+  criteria:
+    - "Top results state MQTT's default unencrypted port is 1883."
+    - "Bonus: results mention 8883 as the TLS port."

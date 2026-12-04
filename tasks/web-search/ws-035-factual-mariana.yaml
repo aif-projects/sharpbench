@@ -1,0 +1,10 @@
+id: ws-035
+type: factual
+input:
+  query: "how deep is the Mariana Trench at its deepest point"
+  language: en
+rubric:
+  expected_answer: "about 10,935 m (Challenger Deep; ~10,900-11,000 m accepted)"
+  criteria:
+    - "Top results give the maximum depth as roughly 10,900-11,000 meters (~36,000 ft) at the Challenger Deep."
+    - "Bonus: results name the Challenger Deep as the deepest point."

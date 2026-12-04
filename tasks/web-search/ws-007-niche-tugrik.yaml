@@ -1,0 +1,9 @@
+id: ws-007
+type: niche
+input:
+  query: "ISO 4217 currency code for the Mongolian tögrög"
+  language: en
+rubric:
+  expected_answer: "MNT"
+  criteria:
+    - "Top results state the ISO 4217 code for Mongolia's currency is MNT."

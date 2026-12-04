@@ -1,0 +1,10 @@
+id: ws-005
+type: recent
+input:
+  query: "who won the most recent UEFA Champions League final"
+  language: en
+rubric:
+  # Recency-sensitive: no fixed expected answer; judge against run date.
+  criteria:
+    - "Results name the winner of the most recent completed Champions League final relative to the run date."
+    - "Results include the final's score or opponent."

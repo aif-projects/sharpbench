@@ -1,0 +1,10 @@
+id: ws-024
+type: non-english
+input:
+  query: "Wie viele Bundesländer hat Deutschland?"
+  language: de
+rubric:
+  expected_answer: "16"
+  criteria:
+    - "Die Ergebnisse geben an, dass Deutschland 16 Bundesländer hat."
+    - "Bonus: results name several of the states (Bayern, Sachsen, ...)."

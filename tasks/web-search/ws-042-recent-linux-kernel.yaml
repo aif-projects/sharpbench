@@ -1,0 +1,11 @@
+id: ws-042
+type: recent
+input:
+  query: "latest stable Linux kernel version"
+  language: en
+rubric:
+  # Recency-sensitive: no fixed expected answer; judge against run date.
+  criteria:
+    - "Results identify a specific kernel version as the latest stable release, consistent with the run date."
+    - "At least one result is from kernel.org or an equally authoritative source."
+    - "Results do not present a long-superseded version (relative to the run date) as current."

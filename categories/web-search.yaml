@@ -1,0 +1,62 @@
+# A category is a config, not code: task suite + scoring config.
+name: web-search
+providers: [brave, tavily, serper, exa, perplexity, nimble]
+task_glob: tasks/web-search/*.yaml
+# What a task of this category carries. Declared, so a typo in a task file
+# fails at load with the task's name rather than as an adapter KeyError
+# mid-batch — or a silently empty query the judge scores anyway (§4.2).
+task_input:
+  required: [query]
+  optional: [language]
+# What one element of `results` looks like. Declared, not a Python type — a new
+# category is a YAML block, not a new member of a union (design doc §4.1).
+# Snippets are short, so nothing here is marked `render: body`.
+result_schema:
+  fields:
+    - {name: title,   type: string}
+    - {name: url,     type: string}
+    - {name: snippet, type: string}
+maturity: published
+caveats:
+  - "Latency is vantage-dependent — measured from the benchmark host (GitHub
+     Actions runners); the same provider measured ~10x slower from a laptop,
+     so treat latency as comparable between providers, not as an absolute you
+     will reproduce."
+  - "Reliability rarely discriminates here — most providers run clean most
+     nights, so a single night of real errors moves this axis more than
+     quality's steady gaps. Honest provider failures stay in; failures caused
+     by the benchmark's own account state are excluded as published errata,
+     disclosed in the response."
+  - "Quality separation comes from the hardest task types — multi-hop above
+     all; on plain factual lookups every provider scores near-perfect. The
+     suite is weighted toward the discriminating types, and the per-task
+     heatmap shows exactly where the gaps are."
+scoring:
+  quality:
+    method: llm-judge
+    judge_model: claude-opus-5
+    # v3 is textually identical to v2 (a published version file is immutable —
+    # separate files on purpose). Bumped 2026-08-06 so the degenerate tavily
+    # judgments recorded under v2 could be superseded by honest re-judging:
+    # scoring reads the latest judgment per run and never overwrites rows.
+    judge_prompt_version: v3
+  latency:
+    percentiles: [50, 95]
+    reference_max_ms: 5000     # published fixed scale: p50 of 0ms scores 1.0,
+                               # 5000ms+ scores 0.0 — never batch-relative
+  cost:
+    normalize_per_calls: 1000
+    reference_max_usd_per_1k: 20.0   # published fixed scale, same idea.
+                                     # Raised from 10.0 on 2026-08-05: exa's
+                                     # verified cost ($17/1k) exceeded the old
+                                     # ceiling, flooring its axis at 0 — a
+                                     # scale a real provider sits beyond has
+                                     # stopped discriminating (PROJECT.md §5).
+  reliability:
+    min_runs_per_pair: 3       # reliability needs repeated runs across days
+  composite:                   # published weights for the human-readable ranking;
+    weights:                   # agents re-weight per-axis scores at query time
+      quality: 0.5
+      latency: 0.2
+      cost: 0.15
+      reliability: 0.15

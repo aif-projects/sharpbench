@@ -1,0 +1,14 @@
+id: sc-006
+type: static-docs
+input:
+  url: "https://www.postgresql.org/docs/16/tutorial-select.html"
+rubric:
+  # Versioned docs URL (/docs/16/), so the content is effectively frozen —
+  # the closest a live target gets to a pinned fixture.
+  criteria:
+    - "Extracted content includes the SELECT tutorial prose and its SQL examples."
+    - "SQL statements and their tabular result sets are preserved as readable text."
+    - "The docs navigation (prev/next links, chapter tree) is excluded from the body."
+  must_contain:
+    - "SELECT * FROM weather;"
+    - "San Francisco"

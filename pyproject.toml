@@ -1,0 +1,47 @@
+[project]
+name = "agent-trust"
+version = "0.1.0"
+description = "Benchmark harness and rating layer for agent-consumed services"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+dependencies = [
+    "httpx>=0.27",
+    "pyyaml>=6.0",
+    "anthropic>=0.116",
+    "python-dotenv>=1.0",
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "mcp>=2.0",
+    # code-execution sandbox SDKs (category 3). The market is SDK-first and
+    # the underlying protocols are not plain-httpx friendly; imports are lazy
+    # inside the adapters, so these load only when a sandbox task runs.
+    # Each is capped below its next major: nightly installs fresh, so an
+    # uncapped SDK's breaking release publishes as that provider's failure
+    # (daytona 2.0 moved AsyncDaytona.create and zeroed three nights,
+    # 2026-11-20..22). Raising a cap is a deliberate edit, verified live.
+    "e2b>=2.0,<3",
+    "modal>=1.0,<2",
+    "daytona>=0.100,<2",
+    "runloop-api-client>=1.0,<2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+]
+
+[project.scripts]
+agent-trust = "agent_trust.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agent_trust"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]

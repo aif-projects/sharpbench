@@ -1,0 +1,10 @@
+id: ws-017
+type: niche
+input:
+  query: "which RFC defines HTTP status code 418 I'm a teapot"
+  language: en
+rubric:
+  expected_answer: "RFC 2324 (HTCPCP, the 1998 April Fools RFC)"
+  criteria:
+    - "Top results state that status code 418 originates in RFC 2324, the Hyper Text Coffee Pot Control Protocol."
+    - "Bonus: results note it was an April Fools RFC (1998)."

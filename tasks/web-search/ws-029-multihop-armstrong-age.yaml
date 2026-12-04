@@ -1,0 +1,10 @@
+id: ws-029
+type: multi-hop
+input:
+  query: "how old was the first person to walk on the moon when Apollo 11 landed"
+  language: en
+rubric:
+  expected_answer: "38"
+  criteria:
+    - "Results support the chain: Neil Armstrong was born on August 5, 1930, Apollo 11 landed on July 20, 1969, making him 38 at the landing."
+    - "Results that establish both dates without stating the age still satisfy the chain."

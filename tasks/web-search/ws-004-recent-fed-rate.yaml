@@ -1,0 +1,11 @@
+id: ws-004
+type: recent
+input:
+  query: "most recent Federal Reserve interest rate decision"
+  language: en
+rubric:
+  # Recency-sensitive: no fixed expected answer; judge against run date.
+  criteria:
+    - "Results reference the most recent FOMC meeting relative to the run date."
+    - "Results state the decided target rate or range, or that rates were held."
+    - "At least one result is from a reputable, recent source (dated within ~8 weeks of the run)."

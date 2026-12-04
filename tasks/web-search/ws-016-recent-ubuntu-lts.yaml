@@ -1,0 +1,12 @@
+id: ws-016
+type: recent
+input:
+  query: "current Ubuntu LTS version"
+  language: en
+rubric:
+  # Recency-sensitive: no fixed expected answer; judge against run date.
+  # LTS releases land in April of even years, so "current" moves on a known
+  # schedule the judge can reason about from the run date.
+  criteria:
+    - "Results identify the most recent Ubuntu LTS release consistent with the run date."
+    - "Results distinguish the LTS from the latest interim release, or make clear the named version is the LTS."

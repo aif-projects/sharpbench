@@ -1,0 +1,16 @@
+id: sc-010
+type: article
+input:
+  url: "https://en.wikivoyage.org/wiki/Tokyo"
+rubric:
+  # Same MediaWiki engine as Wikipedia but different chrome and page shape
+  # (districts map, listings) — checks the extractor is not fitted to
+  # en.wikipedia specifically.
+  criteria:
+    - "Extracted content includes the travel-guide prose about Tokyo (districts, understand, get in)."
+    - "The district structure is preserved rather than flattened into one run of names."
+    - "Site chrome, banners, and the page-tools sidebar are excluded from the body."
+  must_contain:
+    - "Tokyo"
+    - "Shinjuku"
+    - "Imperial Palace"

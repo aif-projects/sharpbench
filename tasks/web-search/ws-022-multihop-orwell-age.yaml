@@ -1,0 +1,10 @@
+id: ws-022
+type: multi-hop
+input:
+  query: "how old was George Orwell when Nineteen Eighty-Four was published"
+  language: en
+rubric:
+  expected_answer: "45"
+  criteria:
+    - "Results support the chain: Orwell was born in June 1903, Nineteen Eighty-Four was published in June 1949, making him 45 at publication."
+    - "Results that establish both dates without stating the age still satisfy the chain."

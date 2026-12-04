@@ -1,0 +1,20 @@
+id: ce-011
+type: stdlib
+input:
+  language: python
+  code: |
+    from multiprocessing import Pool
+
+    def square(n):
+        return n * n
+
+    if __name__ == "__main__":
+        with Pool(2) as pool:
+            print("pool_sum", sum(pool.map(square, range(100))))
+rubric:
+  # multiprocessing needs working process creation and POSIX shared-memory
+  # semaphores (/dev/shm) — where gVisor, Firecracker and plain containers
+  # genuinely differ. The __main__ guard keeps the task correct under the
+  # spawn start method as well as fork.
+  must_contain:
+    - "pool_sum 328350"

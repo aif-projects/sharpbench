@@ -1,0 +1,10 @@
+id: ws-049
+type: non-english
+input:
+  query: "ما هي أكبر دولة عربية من حيث المساحة؟"
+  language: ar
+rubric:
+  expected_answer: "الجزائر (Algeria)"
+  criteria:
+    - "تشير النتائج إلى أن الجزائر هي أكبر دولة عربية من حيث المساحة."
+    - "Bonus: results give the area (~2.38 million km²) or note it became the largest after South Sudan's secession from Sudan (2011)."

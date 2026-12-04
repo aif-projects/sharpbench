@@ -1,0 +1,10 @@
+id: ws-011
+type: factual
+input:
+  query: "What year did the Chernobyl nuclear disaster occur?"
+  language: en
+rubric:
+  expected_answer: "1986"
+  criteria:
+    - "Top results state the Chernobyl disaster occurred in 1986."
+    - "Bonus: results place the plant in present-day Ukraine (then the Ukrainian SSR)."

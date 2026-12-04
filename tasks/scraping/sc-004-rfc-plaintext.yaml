@@ -1,0 +1,15 @@
+id: sc-004
+type: plaintext
+input:
+  url: "https://www.rfc-editor.org/rfc/rfc2616.txt"
+rubric:
+  # A plain-text document with no HTML at all — checks that providers built
+  # around HTML parsing degrade gracefully instead of returning nothing.
+  criteria:
+    - "Extracted content contains the RFC title and its substantive body text."
+    - "The document's own structure (section numbering, indentation) is not destroyed."
+    - "The provider returns the document rather than an empty result or an error page."
+  must_contain:
+    - "Hypertext Transfer Protocol -- HTTP/1.1"
+    - "Status Code and Reason Phrase"
+    - "persistent connections"

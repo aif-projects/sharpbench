@@ -1,0 +1,27 @@
+id: ce-016
+type: packages
+input:
+  language: python
+  code: |
+    import subprocess, sys
+    install = subprocess.run(
+        [sys.executable, "-m", "pip", "install", "--quiet",
+         "python-dateutil", "pytz"],
+        capture_output=True, text=True,
+    )
+    print("install_exit", install.returncode)
+    use = subprocess.run(
+        [sys.executable, "-c",
+         "from dateutil import parser; import pytz;"
+         " dt = parser.isoparse('2026-03-01T12:00:00+09:00');"
+         " print('utc', dt.astimezone(pytz.utc).isoformat())"],
+        capture_output=True, text=True,
+    )
+    print(use.stdout, end="")
+rubric:
+  # Two packages resolved in one pip invocation, then used together. pytz
+  # bundles its own timezone data, so this passes even where ce-009's system
+  # tzdata is absent — separating "pip works" from "the image is complete".
+  must_contain:
+    - "install_exit 0"
+    - "utc 2026-03-01T03:00:00+00:00"

@@ -1,0 +1,10 @@
+id: ws-018
+type: niche
+input:
+  query: "atomic number and chemical symbol of tungsten"
+  language: en
+rubric:
+  expected_answer: "74, symbol W"
+  criteria:
+    - "Top results state tungsten's atomic number is 74 and its symbol is W."
+    - "Bonus: results explain the symbol comes from the name wolfram."

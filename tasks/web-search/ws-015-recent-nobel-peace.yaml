@@ -1,0 +1,10 @@
+id: ws-015
+type: recent
+input:
+  query: "most recent Nobel Peace Prize winner"
+  language: en
+rubric:
+  # Recency-sensitive: no fixed expected answer; judge against run date.
+  criteria:
+    - "Results name the laureate(s) of the most recently awarded Nobel Peace Prize relative to the run date (announced each October)."
+    - "Results give the award year or the cited motivation."

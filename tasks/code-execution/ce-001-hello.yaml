@@ -1,0 +1,14 @@
+id: ce-001
+type: hello
+input:
+  language: python
+  code: |
+    print("harness hello", 6 * 7)
+rubric:
+  # rubric-checks: assertions against stdout; a crashed or empty run simply
+  # lacks the marker. The minimal program isolates cold-start latency from
+  # execution speed. The marker is deliberately brand-free: editing it bumps
+  # the suite's checks fingerprint, so a product rename should never touch it
+  # again (it did once — see the 2026-08-13 decisions-log entry).
+  must_contain:
+    - "harness hello 42"

@@ -1,0 +1,10 @@
+id: ws-047
+type: non-english
+input:
+  query: "Quantos estados tem o Brasil?"
+  language: pt
+rubric:
+  expected_answer: "26"
+  criteria:
+    - "Os resultados indicam que o Brasil tem 26 estados."
+    - "Bonus: results mention the Federal District (Distrito Federal) as separate from the 26 states."

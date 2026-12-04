@@ -1,0 +1,13 @@
+id: ce-012
+type: stdlib
+input:
+  language: python
+  code: |
+    print("unicode 統合テスト 🚀 ok")
+rubric:
+  # Non-ASCII through the provider's whole capture path: locale, stdout
+  # encoding, and the transport that carries output back. Agents emit CJK
+  # and emoji constantly; an ASCII-locale image or a lossy transport
+  # corrupts exactly this.
+  must_contain:
+    - "統合テスト 🚀 ok"

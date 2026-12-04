@@ -1,0 +1,14 @@
+id: sc-013
+type: structured
+input:
+  url: "https://en.wikipedia.org/wiki/List_of_tz_database_time_zones"
+rubric:
+  # A very large sortable table whose cell values (zone identifiers) are
+  # exact machine-readable strings — corruption is unambiguous here.
+  criteria:
+    - "Zone identifiers keep their association with offsets and status."
+    - "Identifiers survive exactly (slashes and underscores intact), since agents copy them verbatim."
+    - "Coverage reaches deep into the table, not just the A-countries."
+  must_contain:
+    - "America/Argentina/Buenos_Aires"
+    - "Pacific/Chatham"

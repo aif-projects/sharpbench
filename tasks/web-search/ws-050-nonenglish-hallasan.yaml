@@ -1,0 +1,10 @@
+id: ws-050
+type: non-english
+input:
+  query: "대한민국에서 가장 높은 산은 무엇입니까?"
+  language: ko
+rubric:
+  expected_answer: "한라산 (Hallasan)"
+  criteria:
+    - "결과는 대한민국에서 가장 높은 산이 한라산임을 나타낸다."
+    - "Bonus: results give the elevation (~1,947 m) or place it on Jeju Island. (Paektu is the peninsula's highest but lies in North Korea; the query asks about South Korea.)"

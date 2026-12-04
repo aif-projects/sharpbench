@@ -1,0 +1,10 @@
+id: ws-033
+type: multi-hop
+input:
+  query: "what is the national flower of the world's most populous country"
+  language: en
+rubric:
+  expected_answer: "Lotus"
+  criteria:
+    - "Results support the chain: India is the world's most populous country (it surpassed China in 2023), and India's national flower is the lotus."
+    - "Results resolving the chain through China (peony/plum blossom) rely on outdated population data and do not satisfy it."

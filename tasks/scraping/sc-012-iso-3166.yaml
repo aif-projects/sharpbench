@@ -1,0 +1,14 @@
+id: sc-012
+type: structured
+input:
+  url: "https://en.wikipedia.org/wiki/ISO_3166-1"
+rubric:
+  # Country-code table with diacritics and punctuation in cell values —
+  # structure plus character fidelity in one target.
+  criteria:
+    - "The country table keeps names associated with their alpha-2, alpha-3, and numeric codes."
+    - "Names with diacritics and punctuation survive intact."
+    - "The table covers the alphabet — entries late in the list are present, not just the first rows."
+  must_contain:
+    - "officially assigned code elements"
+    - "Côte d'Ivoire"
