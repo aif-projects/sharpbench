@@ -4,8 +4,7 @@ Success criterion 4 — agent-originated traffic arriving unprompted — could n
 be observed before this existed. The only record was the hosting platform's
 edge log, which keeps seven days and drops query strings, referrers and
 bodies, so it could not say which category anyone asked for, where a visitor
-came from, or whether an MCP session ever called a tool
-(docs/gtm-strategy-2026-09.md, workstream A).
+came from, or whether an MCP session ever called a tool.
 
 Three rules shape it:
 

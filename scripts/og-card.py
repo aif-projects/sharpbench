@@ -14,9 +14,14 @@ Helvetica for the sans wordmark, Menlo for the mono domain), which the page
 itself only ever asks of the viewer's system.
 """
 
+import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+try:
+    from PIL import Image, ImageDraw, ImageFont
+except ImportError:
+    # Not a dependency of the package: nothing the service runs needs it.
+    sys.exit("og-card.py needs Pillow, which this project does not install: pip install pillow")
 
 OUT = Path(__file__).parent.parent / "src" / "agent_trust" / "api" / "og.png"
 

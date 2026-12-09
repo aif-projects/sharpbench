@@ -368,9 +368,13 @@ def test_sandbox_sdks_are_capped_below_their_next_major():
 
     pyproject = Path(__file__).parent.parent / "pyproject.toml"
     deps = tomllib.loads(pyproject.read_text())["project"]["dependencies"]
-    for sdk in ("e2b", "modal", "daytona", "runloop-api-client"):
+    for sdk in ("e2b", "modal", "daytona"):
         spec = next(d for d in deps if d.split(">")[0].split("<")[0].strip() == sdk)
         assert "<" in spec, f"{sdk} has no upper bound: {spec!r}"
+    # Runloop was retired 2026-11-17. Its adapter stays, importing the SDK
+    # only if it is run, so the SDK is not installed for a provider nobody
+    # benchmarks; the two tests above build the adapter without it.
+    assert not [d for d in deps if d.startswith("runloop")]
 
 
 def test_python_command_survives_quoting_hazards():

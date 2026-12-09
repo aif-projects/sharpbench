@@ -19,7 +19,7 @@ import sqlite3
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any, Callable, Iterable
 
 from agent_trust.errata import EXCLUDED_MEASUREMENTS
 from agent_trust.harness.category import load_category
@@ -27,6 +27,7 @@ from agent_trust.harness.store import RunStore
 from agent_trust.scoring.scores import (
     batch_scores,
     reference_scales_from_category,
+    usd_per_1k,
     weights_from_category,
 )
 
@@ -37,8 +38,8 @@ AXES = ("quality", "latency", "cost", "reliability")
 # artifact must not serve as field signal — a success_rate built from our own
 # smoke test, presented as "signed outcome reports from agents", is exactly
 # the seeding this column exists to resist — so smoke-test identities are
-# excluded from the served aggregate. The stored report itself is untouched
-# (red-team 2026-08-31). Real portfolio agents get fresh identities.
+# excluded from the served aggregate. The stored report itself is untouched.
+# Every real reporter gets a fresh identity.
 SMOKE_TEST_REPORTERS = frozenset({"portfolio-agent-1"})
 
 # What actually scores quality, per instrument (§4.4). This used to be one
@@ -110,8 +111,9 @@ class Constraints:
     min_reliability: float | None = None
     weights: dict[str, float] | None = None  # partial override of published weights
     # Restrict scoring to one kind of task. Blended rankings can invert per
-    # type — scrapingbee ranks last on the scraping suite and first on tables —
-    # so this is the difference between a useful answer and a misleading one.
+    # type — a scraping provider has ranked first overall and last on
+    # structured pages on the same night — so this is the difference between
+    # a useful answer and a misleading one.
     task_type: str | None = None
 
 
@@ -148,6 +150,20 @@ class Recommender:
                 Path(self.categories_dir) / f"{name}.yaml"
             )
         return self._category_cache[name]
+
+    def known_providers(self, category_name: str) -> list[str]:
+        """Every provider an outcome report in this category can be about:
+        the ones the category declares, plus any in its latest batch (a batch
+        run with `--providers` can hold others). These are the providers a
+        `recommend` response has a row for, which is the only place a report
+        is ever shown."""
+        names = set(self._load_category(category_name).providers)
+        with RunStore(self.db_path) as store:
+            batch_id = store.latest_batch_id(category_name)
+            if batch_id is not None:
+                batch = next(b for b in store.batches() if b["batch_id"] == batch_id)
+                names.update(json.loads(batch["providers"]))
+        return sorted(names)
 
     def _resolve_weights(self, category, override: dict[str, float] | None) -> dict[str, float]:
         weights = weights_from_category(category.scoring)
@@ -210,8 +226,8 @@ class Recommender:
                 and s.cost_per_1k_calls_usd > constraints.max_cost_per_1k
             ):
                 reasons.append(
-                    f"cost ${s.cost_per_1k_calls_usd:.2f}/1k exceeds"
-                    f" max ${constraints.max_cost_per_1k:.2f}/1k"
+                    f"cost {usd_per_1k(s.cost_per_1k_calls_usd)}/1k {s.cost_unit}s"
+                    f" exceeds max {usd_per_1k(constraints.max_cost_per_1k)}/1k"
                 )
             if (
                 constraints.max_latency_p50_ms is not None
@@ -247,6 +263,11 @@ class Recommender:
                     "latency_p50_ms": s.latency_p50_ms,
                     "latency_p95_ms": s.latency_p95_ms,
                     "cost_per_1k_calls_usd": s.cost_per_1k_calls_usd,
+                    # The field name says calls; this says what one unit
+                    # really is. A sandbox bills per second, so its number is
+                    # dollars per 1,000 sandbox-seconds, and a cap passed as
+                    # max_cost_per_1k is compared in the same unit.
+                    "cost_unit": s.cost_unit,
                     "reliability": s.reliability,
                 },
                 # normalized 0-1 inputs to the composite, on published scales
@@ -285,10 +306,13 @@ class Recommender:
                 if not separated:
                     # The verdict also belongs in the prose a caller actually
                     # reads: a bare `rank` integer presents a coin flip as an
-                    # order (red-team 2026-08-31).
+                    # order. It names the other provider, because the
+                    # rationale gets quoted: an example client that wrote
+                    # "A beat B on every night" in front of an unnamed "treat
+                    # the pair as a tie" contradicted itself.
                     r["rationale"] += (
-                        "; not separated from the next rank across the served"
-                        " window — treat the pair as a tie"
+                        f"; not separated from {nxt['provider']}, the next rank,"
+                        " across the served window — treat the pair as a tie"
                     )
 
         # A preview category is one whose ranking we would not publish yet.
@@ -459,7 +483,13 @@ def verify_and_record_outcome(
     db_path: str | Path,
     payload: dict[str, Any],
     known_categories: Iterable[str] | None = None,
+    providers_in: Callable[[str], Iterable[str]] | None = None,
 ) -> dict:
+    """Verify a signed report and store it.
+
+    `known_categories` and `providers_in` (category name -> its providers) are
+    what the service serves; both API surfaces pass them. A report naming
+    anything else is refused before it is stored."""
     for req in ("category", "provider", "reporter_id", "signature", "nonce", "signed_at"):
         if not payload.get(req):
             raise RecommendError(f"Missing required field {req!r}")
@@ -472,6 +502,16 @@ def verify_and_record_outcome(
             raise RecommendError(
                 f"Unknown category {payload['category']!r}."
                 f" Known categories: {', '.join(known)}"
+            )
+    if providers_in is not None:
+        # The same hole one level down: a report about a provider the
+        # category has never measured was stored and shown nowhere, to
+        # surface the day a provider by that name is added.
+        measured = sorted(providers_in(payload["category"]))
+        if payload["provider"] not in measured:
+            raise RecommendError(
+                f"Unknown provider {payload['provider']!r} for category"
+                f" {payload['category']!r}. Providers: {', '.join(measured)}"
             )
     if not isinstance(payload.get("success"), bool):
         raise RecommendError("Field 'success' must be a boolean")

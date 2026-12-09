@@ -298,12 +298,12 @@ def _hero_html(siblings: list[dict[str, Any]] | None, current: str = "") -> str:
 
 
 def _hero_foot_html(siblings: list[dict[str, Any]] | None) -> str:
-    """Under the verdict: why the answer can be trusted. The independence
-    argument converts skeptics when spoken (site-feedback, session
-    2026-08-20), so it stays on the landing view — one line, directly after
-    the answer it qualifies. Nothing else sits between the picks and the
-    ranking except the caveats: the install command moved to the masthead
-    and the batch details to the footer (declutter pass, 2026-11-24)."""
+    """Under the verdict: why the answer can be trusted. Who pays is the
+    first thing a reader of a ranking asks, so the answer stays on the
+    landing view — one line, directly after the answer it qualifies. Nothing
+    else sits between the picks and the ranking except the caveats: the
+    install command moved to the masthead and the batch details to the
+    footer (declutter pass, 2026-11-24)."""
     if not siblings:
         return ""
     return """
@@ -593,9 +593,9 @@ _TEMPLATE = r"""<title>__TITLE__</title>
     .pick + .pick { border-left: 0; padding-left: 0;
       border-top: 1px solid var(--border); }
   }
-  /* The independence argument converts skeptics when spoken (site-feedback,
-     session 2026-08-20), so it is stated on the landing view, not only on
-     /about. One quiet line under the answer it qualifies. */
+  /* Who pays is the first thing a reader of a ranking asks, so it is
+     answered on the landing view, not only on /about. One quiet line under
+     the answer it qualifies. */
   .trust { margin: 0; font-size: var(--t-s); color: var(--label); }
   .trust a { color: var(--ink-2); }
   .meta { color: var(--label); font-size: var(--t-s); margin: 0; }

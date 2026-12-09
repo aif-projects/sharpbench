@@ -15,6 +15,7 @@ import sqlite3
 import sys
 from pathlib import Path
 
+from agent_trust import __version__
 from agent_trust.harness.category import load_category
 from agent_trust.harness.runner import run_batch
 from agent_trust.harness.store import RunStore
@@ -135,9 +136,31 @@ def _resolve_batch(store: RunStore, batch_arg: str, category: str | None = None)
 
 
 def _cmd_judge(args: argparse.Namespace) -> int:
-    from agent_trust.scoring.judge import build_judge, judge_batch
+    from agent_trust.scoring.judge import JudgeUnavailable
 
     category = load_category(args.category)
+    try:
+        return _judge(args, category)
+    except JudgeUnavailable as e:
+        # One message, not one per run. Nothing was judged, so the batch is
+        # exactly as it was and a later `judge` picks it up.
+        print(
+            f"error: the LLM judge could not authenticate ({e}).\n"
+            f"  Category {category.name!r} scores quality with"
+            f" {category.quality.method}, which calls {category.quality.judge_model}:"
+            " set ANTHROPIC_API_KEY in .env and run this again.\n"
+            "  Without a key, `agent-trust scores` still reports latency, cost"
+            " and reliability for this batch and leaves quality empty.\n"
+            "  A category scored by rubric-checks (code-execution) is judged"
+            " with no key at all.",
+            file=sys.stderr,
+        )
+        return 1
+
+
+def _judge(args: argparse.Namespace, category) -> int:
+    from agent_trust.scoring.judge import build_judge, judge_batch
+
     # §4.4: the category picks the instrument — an LLM judge, deterministic
     # assertions, or a declared blend of both.
     judge = build_judge(category)
@@ -305,6 +328,7 @@ def _cmd_serve(args: argparse.Namespace) -> int:
         telemetry_db_path=args.telemetry_db,
     )
     print(f"Serving recommendation API on http://{args.host}:{args.port} (db: {args.db})")
+    _print_served_categories(args)
     # Production sits behind Railway's proxy. Without trusting
     # X-Forwarded-For, every caller shares the proxy's address and the per-IP
     # rate limit collapses into one global bucket. A direct caller can forge
@@ -318,6 +342,27 @@ def _cmd_serve(args: argparse.Namespace) -> int:
         forwarded_allow_ips="*",
     )
     return 0
+
+
+def _print_served_categories(args: argparse.Namespace) -> None:
+    """Say which categories this database can answer for, and where. The bare
+    `/` serves one fixed category; a database built by the keyless demo holds
+    a different one, and the first page a newcomer opened was a 503."""
+    from agent_trust.api.recommender import known_category_names
+
+    if not Path(args.db).exists():
+        print(f"  no database at {args.db} yet: run `agent-trust run` first")
+        return
+    with RunStore(args.db) as store:
+        with_data = [
+            name
+            for name in known_category_names(args.categories)
+            if store.latest_batch_id(name) is not None
+        ]
+    if not with_data:
+        print("  the database has no batches yet: run `agent-trust run` first")
+    for name in with_data:
+        print(f"  {name}: http://{args.host}:{args.port}/{name}")
 
 
 def _cmd_mcp(args: argparse.Namespace) -> int:
@@ -355,6 +400,7 @@ def main(argv: list[str] | None = None) -> int:
     load_dotenv(find_dotenv(usecwd=True))
 
     parser = argparse.ArgumentParser(prog="agent-trust")
+    parser.add_argument("--version", action="version", version=f"agent-trust {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
 
     run_p = sub.add_parser("run", help="run a benchmark batch for a category")

@@ -167,7 +167,7 @@ export async function pickProvider(
 
 function pythonString(value: string): string {
   return JSON.stringify(value).replace(
-    /[\u007f-￿]/g,
+    /[\u007f-\uffff]/g,
     (c) => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"),
   );
 }

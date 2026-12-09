@@ -219,7 +219,13 @@ class ModalAdapter(ProviderAdapter):
 
 
 class RunloopAdapter(ProviderAdapter):
-    """Runloop: devboxes with an agent-native positioning."""
+    """Runloop: devboxes with an agent-native positioning.
+
+    Retired 2026-11-17, when the company wound down. The class stays so the
+    batches it produced remain attributable to a named adapter and its
+    recorded price. Its SDK is no longer a dependency of this package, so
+    running it needs `pip install runloop-api-client` and a service that
+    still answers."""
 
     name = "runloop"
     cost_per_unit_usd = 0.000088  # 2 CPU x $0.00003/s + 4 GB x $0.000007/s (standard devbox)

@@ -558,6 +558,91 @@ def test_mcp_mounted_over_http(db_path, tmp_path):
         assert r.json()["result"]["serverInfo"]["name"] == "agent-trust"
 
 
+def test_a_callers_mistake_is_explained_over_mcp_as_it_is_over_http(db_path, tmp_path):
+    """An agent that gets a call wrong has to be told what was wrong. The MCP
+    library forwards only a ToolError's text to the calling model; any other
+    exception is treated as a crash and becomes a bare "Error executing tool
+    recommend". The tools raised plain exceptions, so on 2026-12-04 the live
+    endpoint answered an unknown category with exactly that — no list of the
+    categories that exist — while the same request over HTTP got the list.
+
+    The test goes through the mounted endpoint, which is what a client reads,
+    and holds each MCP error to the HTTP `detail` for the same input, so the
+    two surfaces cannot drift apart again. CI installs the newest library, the
+    one that hides the text; an older local install passes either way."""
+    app = create_app(
+        db_path=db_path,
+        categories_dir=CATEGORIES,
+        outcomes_db_path=tmp_path / "outcomes.db",
+    )
+    unsigned = new_signed_outcome(
+        "not-a-real-secret",
+        category="web-search",
+        provider="mock-fast",
+        success=True,
+        reporter_id="nobody",
+    )
+    zero = {f"weight_{axis}": 0 for axis in ("quality", "latency", "cost", "reliability")}
+
+    with TestClient(app) as client:
+
+        def over_mcp(tool, arguments):
+            r = client.post(
+                "/mcp",
+                json={
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {"name": tool, "arguments": arguments},
+                },
+                headers={"Accept": "application/json, text/event-stream"},
+            )
+            assert r.status_code == 200, r.text
+            result = r.json()["result"]
+            assert result["isError"] is True, result
+            return result["content"][0]["text"]
+
+        for arguments in (
+            {"category": "ocr"},
+            {"category": "web-search", "task_type": "no-such-type"},
+            {"category": "web-search", **zero},
+            {"category": "code-execution"},  # known, but no batch in this db
+        ):
+            over_http = client.get("/v1/recommend", params=arguments)
+            assert over_http.status_code == 400, over_http.text
+            assert over_http.json()["detail"] in over_mcp("recommend", arguments), arguments
+
+        # the one an agent meets first: it names the categories that do exist
+        assert "Known categories: code-execution, scraping, web-search" in over_mcp(
+            "recommend", {"category": "ocr"}
+        )
+
+        over_http = client.post("/v1/report_outcome", json=unsigned)
+        assert over_http.status_code == 401, over_http.text
+        assert over_http.json()["detail"] in over_mcp("report_outcome", unsigned)
+
+
+def test_a_crash_in_a_tool_is_still_not_described_to_the_caller(db_path, monkeypatch):
+    """The other half of the rule above: only the caller's own mistakes are
+    passed back. An unexpected exception may carry a path or a query, so its
+    text must not become something a caller can read by provoking it. Asserted
+    on what the tool raises, which holds on every library version: the newest
+    one then hides the text, and a ToolError is the only thing it never hides."""
+    from mcp.server.mcpserver.exceptions import ToolError
+
+    from agent_trust.api import mcp_server
+
+    def crash(self, *args, **kwargs):
+        raise RuntimeError("/data/outcomes.db is locked")
+
+    monkeypatch.setattr(mcp_server.Recommender, "recommend", crash)
+    server = mcp_server.build_server(db_path=db_path, categories_dir=CATEGORIES)
+    with pytest.raises(Exception) as caught:
+        asyncio.run(server.call_tool("recommend", {"category": "web-search"}))
+    assert not isinstance(caught.value.__cause__, ToolError)
+    assert isinstance(caught.value.__cause__, RuntimeError)
+
+
 def test_mcp_server_tools(db_path):
     import json
 
@@ -566,6 +651,11 @@ def test_mcp_server_tools(db_path):
     server = build_server(db_path=db_path, categories_dir=CATEGORIES)
     tools = asyncio.run(server.list_tools())
     assert {t.name for t in tools} == {"recommend", "report_outcome"}
+    # A model reads only this text before choosing arguments: `category` is a
+    # free string, so the description names every category the server serves.
+    described = {t.name: t.description for t in tools}
+    for name in ("code-execution", "scraping", "web-search"):
+        assert name in described["recommend"]
 
     result = asyncio.run(server.call_tool("recommend", {"weight_latency": 0.6}))
     assert not result.is_error
@@ -619,9 +709,9 @@ def test_published_category_states_its_maturity_and_limits(recommender):
 def test_root_is_category_aware(db_path):
     """The nightly renders a report per category; the served root used to be
     hardcoded to web-search, which made every other category invisible. The
-    landing category is scraping (2026-11-24, Rishabh's call, the day it was
-    published; code-execution held the slot from 2026-09-01); the API
-    default deliberately stays web-search, pinned in test_http_api."""
+    landing category is scraping (2026-11-24, the day it was published;
+    code-execution held the slot from 2026-09-01); the API default
+    deliberately stays web-search, pinned in test_http_api."""
     app = create_app(db_path=db_path, categories_dir=CATEGORIES)
     client = TestClient(app)
 
@@ -640,7 +730,11 @@ def test_root_is_category_aware(db_path):
     assert ws.status_code == 200
     assert "Which web-search provider should your agent use?" in ws.text
     # known category, no batches in this db yet -> not found is wrong, 503 is right
-    assert client.get("/", params={"category": "code-execution"}).status_code == 503
+    empty = client.get("/", params={"category": "code-execution"})
+    assert empty.status_code == 503
+    # and it says where the data is: a database from the keyless demo holds
+    # one category, and the bare `/` asks for another
+    assert "has data for: /scraping, /web-search" in empty.json()["detail"]
     unknown = client.get("/", params={"category": "nope"})
     assert unknown.status_code == 404 and "Known:" in unknown.json()["detail"]
 
@@ -1090,7 +1184,216 @@ def test_unresolved_rank_is_named_in_the_rationale(tmp_path):
     top = tied["results"][0]
     assert top["stability"]["separated_from_next"] is False
     assert "treat the pair as a tie" in top["rationale"]
+    # which pair: the rationale is quoted by clients, in sentences about a
+    # third provider, so an unnamed "the pair" reads as a contradiction there
+    assert f"not separated from {tied['results'][1]['provider']}, the next rank" in top["rationale"]
     # and absent when the separation is real (the latency gulf between mocks)
     separated = rec.recommend("web-search")
     assert separated["results"][0]["stability"]["separated_from_next"] is True
     assert "treat the pair as a tie" not in separated["results"][0]["rationale"]
+
+
+def test_mcp_tools_say_what_they_change_and_who_may_report(db_path, tmp_path):
+    """What a client is told before any call. `recommend` is a lookup and is
+    marked as one; without the hint a client must treat it as a possible
+    write. `report_outcome` only adds a row. And the server no longer tells
+    every agent that connects to report: a report needs an identity the
+    operator issued, which almost no caller has."""
+    app = create_app(
+        db_path=db_path, categories_dir=CATEGORIES, outcomes_db_path=tmp_path / "o.db"
+    )
+    headers = {"Accept": "application/json, text/event-stream"}
+
+    def rpc(method, params):
+        body = {"jsonrpc": "2.0", "id": 1, "method": method, "params": params}
+        return client.post("/mcp", json=body, headers=headers).json()["result"]
+
+    with TestClient(app) as client:
+        hello = rpc(
+            "initialize",
+            {
+                "protocolVersion": "2025-06-18",
+                "capabilities": {},
+                "clientInfo": {"name": "t", "version": "0"},
+            },
+        )
+        tools = {t["name"]: t for t in rpc("tools/list", {})["tools"]}
+
+    assert tools["recommend"]["annotations"]["readOnlyHint"] is True
+    assert tools["report_outcome"]["annotations"]["destructiveHint"] is False
+    assert tools["report_outcome"]["annotations"].get("readOnlyHint") is not True
+    assert "skip it if you do not" in hello["instructions"]
+    assert "issued by the service operator" in tools["report_outcome"]["description"]
+
+
+def test_an_outcome_report_must_name_a_provider_the_category_measures(db_path, tmp_path):
+    """The junk-category hole, one level down. A report about a provider the
+    category has never measured verified, was stored, and was shown nowhere —
+    until the day a provider by that name is added. Both surfaces refuse it
+    and say which providers exist."""
+    import json
+
+    from agent_trust.api.mcp_server import build_server
+
+    outcomes = tmp_path / "outcomes.db"
+    with RunStore(outcomes) as store:
+        secret = store.add_reporter("typo")
+
+    def report(provider):
+        return new_signed_outcome(
+            secret, category="web-search", provider=provider, success=True,
+            reporter_id="typo",
+        )
+
+    client = TestClient(
+        create_app(db_path=db_path, categories_dir=CATEGORIES, outcomes_db_path=outcomes)
+    )
+    refused = client.post("/v1/report_outcome", json=report("serpr"))
+    assert refused.status_code == 400
+    detail = refused.json()["detail"]
+    assert "Unknown provider 'serpr' for category 'web-search'" in detail
+    # declared by the category, and measured in this database's latest batch
+    assert "serper" in detail and "mock-fast" in detail
+
+    server = build_server(
+        db_path=db_path, categories_dir=CATEGORIES, outcomes_db_path=outcomes
+    )
+    with pytest.raises(Exception, match="Unknown provider 'serpr'"):
+        asyncio.run(server.call_tool("report_outcome", report("serpr")))
+
+    with RunStore(outcomes) as store:
+        assert store.field_signal("web-search") == {}
+    # a declared provider this database has no run for is still a real one
+    accepted = client.post("/v1/report_outcome", json=report("serper"))
+    assert accepted.status_code == 200, accepted.text
+    over_mcp = asyncio.run(server.call_tool("report_outcome", report("mock-fast")))
+    assert json.loads(over_mcp.content[0].text)["recorded"] is True
+
+
+def test_cost_names_its_unit_and_shows_a_price_under_ten_cents(tmp_path):
+    """`cost_per_1k_calls_usd` is per 1,000 billing units, and for a sandbox
+    the unit is a second: about $0.03 per 1,000. The field said calls with
+    nothing beside it, and a cap of 0.025 excluded a provider with "cost
+    $0.03/1k exceeds max $0.03/1k"."""
+    from agent_trust.harness.models import RunOutcome
+    from agent_trust.harness.store import utcnow
+
+    category = load_category(CATEGORIES / "web-search.yaml")
+    db = tmp_path / "seconds.db"
+    with RunStore(db) as store:
+        batch_id = store.start_batch(category.name, ["sandbox"], 1)
+        run_id = store.record_run(
+            batch_id,
+            category.name,
+            RunOutcome(
+                task=category.tasks[0], provider="sandbox", provider_config={},
+                status="ok", latency_ms=800.0, cost_usd=0.000028 * 4,
+                units_consumed=4.0, unit="second", started_at=utcnow(),
+                request={}, raw_response={}, results=[],
+            ),
+        )
+        store.record_judgment(run_id, "judge", "v1", 1.0, "ran")
+
+    rec = Recommender(db_path=db, categories_dir=CATEGORIES)
+    row = rec.recommend("web-search")["results"][0]
+    assert row["per_axis"]["cost_per_1k_calls_usd"] == pytest.approx(0.028)
+    assert row["per_axis"]["cost_unit"] == "second"
+    assert "$0.0280/1k seconds" in row["rationale"]
+
+    capped = rec.recommend("web-search", Constraints(max_cost_per_1k=0.025))
+    assert capped["excluded"][0]["excluded_because"] == [
+        "cost $0.0280/1k seconds exceeds max $0.0250/1k"
+    ]
+    # every price of ten cents or more reads exactly as it always did
+    from agent_trust.scoring.scores import usd_per_1k
+
+    assert [usd_per_1k(v) for v in (17, 1.0, 0.2, 0.1, 0)] == [
+        "$17.00", "$1.00", "$0.20", "$0.10", "$0.00",
+    ]
+
+
+def test_judge_with_no_credentials_stops_once_and_says_what_to_do(tmp_path, capsys, monkeypatch):
+    """The keyless demo's dead end. `judge` with no API key printed one
+    UNJUDGED line per run — 150 of them — and only then that every run had
+    failed, with nothing about the key or about what still works without it.
+    It now stops at the first run with one message.
+
+    Told by the failure, not by looking for ANTHROPIC_API_KEY: the client
+    library also authenticates from a profile or an identity token, and a
+    check on the variable would refuse those."""
+    from agent_trust import cli
+    from agent_trust.scoring import judge as judge_module
+
+    category = load_category(CATEGORIES / "web-search.yaml")
+    db = tmp_path / "runs.db"
+    with RunStore(db) as store:
+        result = asyncio.run(
+            run_batch(category, [build_adapter("mock-fast")], store, timeout_s=5)
+        )
+
+    class NoCredentials(FakeJudge):
+        def judge(self, task, results, run_date):
+            self.calls.append(task.id)
+            # verbatim from the client library, which raises this before any
+            # request is sent when it has nothing to authenticate with
+            raise TypeError(
+                '"Could not resolve authentication method. Expected one of'
+                ' api_key, auth_token, or credentials to be set."'
+            )
+
+    keyless = NoCredentials()
+    monkeypatch.setattr(judge_module, "build_judge", lambda category: keyless)
+    assert cli.main(["judge", "--batch", "latest", "--db", str(db),
+                     "--category", str(CATEGORIES / "web-search.yaml")]) == 1
+    err = capsys.readouterr().err
+    assert len(keyless.calls) == 1
+    assert "UNJUDGED" not in err
+    assert "ANTHROPIC_API_KEY" in err and "agent-trust scores" in err
+    assert "code-execution" in err
+
+    # Once something has been judged, a later failure of the same kind is one
+    # run's failure again: the batch keeps what it has, as before.
+    class DiesAfterOne(FakeJudge):
+        def judge(self, task, results, run_date):
+            if self.calls:
+                raise TypeError("Could not resolve authentication method.")
+            return super().judge(task, results, run_date)
+
+    with RunStore(db) as store:
+        recorded, failures = judge_batch(
+            store, result.batch_id, {t.id: t for t in category.tasks}, DiesAfterOne()
+        )
+    assert recorded == 1 and len(failures) == len(category.tasks) - 1
+
+
+def test_the_cli_reports_its_version(capsys):
+    from agent_trust import __version__
+    from agent_trust.cli import main
+
+    with pytest.raises(SystemExit) as stop:
+        main(["--version"])
+    assert stop.value.code == 0
+    assert capsys.readouterr().out.strip() == f"agent-trust {__version__}"
+
+
+def test_serve_says_which_pages_this_database_can_render(db_path, tmp_path, capsys):
+    """The bare `/` serves the landing category. A database from the keyless
+    demo holds only web-search, so the first page a newcomer opened was a 503;
+    `serve` now prints the addresses that will work."""
+    import argparse
+
+    from agent_trust.cli import _print_served_categories
+
+    args = argparse.Namespace(
+        db=str(db_path), categories=str(CATEGORIES), host="127.0.0.1", port=8080
+    )
+    _print_served_categories(args)
+    out = capsys.readouterr().out
+    assert "web-search: http://127.0.0.1:8080/web-search" in out
+    assert "scraping: http://127.0.0.1:8080/scraping" in out
+    assert "code-execution" not in out  # known, but no batch in this database
+
+    args.db = str(tmp_path / "absent.db")
+    _print_served_categories(args)
+    assert "agent-trust run" in capsys.readouterr().out
+    assert not (tmp_path / "absent.db").exists()  # looking must not create it

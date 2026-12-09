@@ -115,13 +115,10 @@ class ReporterRequest(BaseModel):
 
 
 # What the bare `/` serves, and whose page the root URL is canonical for.
-# Scraping since 2026-11-24 (Rishabh's call, the day it was published): five
-# providers against code-execution's three, and — unlike search, where
-# Artificial Analysis and Vals both publish an index — no independent
-# scraping benchmark to be compared with. It was code-execution from
-# 2026-09-01 (the launch face, PROJECT.md item 23). The API default
-# (`/v1/recommend` with no category) deliberately stays web-search — that is
-# a published contract agents may already rely on.
+# Scraping since 2026-11-24, the day it was published; code-execution from
+# 2026-09-01 until then. The API default (`/v1/recommend` with no category)
+# deliberately stays web-search — that is a published contract agents may
+# already rely on.
 DEFAULT_CATEGORY = "scraping"
 
 LLMS_TXT = """\
@@ -137,13 +134,16 @@ computed from persisted benchmark runs, archived in full per batch.
 - GET /v1/recommend?category=web-search — ranked providers with per-axis
   scores and rationale. Constraints: max_cost_per_1k, max_latency_p50_ms,
   min_reliability, weight_quality/latency/cost/reliability.
+  Cost is dollars per 1,000 billing units; `per_axis.cost_unit` names the
+  unit (a call, or a second for code-execution).
   Add task_type=<type> to score only one kind of task; rankings invert per
   type, so the blended answer can be wrong for a specific workload. The
   response lists available_task_types. Each result carries `stability`
   (composite range across the served window at your weights);
   `separated_from_next: false` means that rank is inside night-to-night noise
   — treat the pair as a tie.
-- POST /v1/report_outcome — signed outcome reports (field signal).
+- POST /v1/report_outcome — signed outcome reports (field signal). Needs a
+  reporter identity issued by the operator; without one, do not call it.
 - /mcp — MCP server (streamable HTTP): tools `recommend`, `report_outcome`.
   Agents should prefer this endpoint.
 - GET /about — who builds and runs SharpBench, and how it stays neutral
@@ -280,6 +280,7 @@ def create_app(
                 outcomes_db,
                 report.model_dump(),
                 known_categories=known_category_names(categories_dir),
+                providers_in=recommender.known_providers,
             )
         except OutcomeAuthError as e:
             raise HTTPException(status_code=401, detail=str(e))
@@ -450,8 +451,21 @@ def create_app(
                 # would be rendered against web-search's config
                 batch_id = store.latest_batch_id(cfg.name)
                 if batch_id is None:
+                    # Say where the data is. A database built by the keyless
+                    # demo holds web-search only, and the bare `/` asks for
+                    # the landing category, so this was a newcomer's first
+                    # page: a 503 naming a category they never ran.
+                    elsewhere = [
+                        f"/{name}" for name in known if store.latest_batch_id(name)
+                    ]
+                    hint = (
+                        f" This database has data for: {', '.join(elsewhere)}"
+                        if elsewhere
+                        else " This database has no batches: run `agent-trust run` first"
+                    )
                     raise HTTPException(
-                        status_code=503, detail=f"No benchmark data yet for {category!r}"
+                        status_code=503,
+                        detail=f"No benchmark data yet for {category!r}.{hint}",
                     )
                 fragment = render_report(store, batch_id, cfg, siblings=siblings)
             report_cache[category] = _page(category, cfg, fragment)

@@ -1,7 +1,8 @@
 # Using SharpBench
 
-SharpBench is a ratings service for the services AI agents consume — starting
-with web-search APIs. We benchmark providers continuously on four axes
+SharpBench is a ratings service for the services AI agents consume — web
+search, scraping and code-execution sandboxes. We benchmark providers nightly
+on four axes
 (**quality**, **latency**, **cost**, **reliability**) and expose the results
 two ways: a page humans can read, and an API/MCP server your agent can query
 *mid-run* to pick the right provider for its constraints.
@@ -46,13 +47,15 @@ prompt:
 |---|---|
 | `category` | `"web-search"`, `"code-execution"`, or `"scraping"` (all published). `/llms.txt` lists what's available |
 | `task_type` | score only one kind of task — **all four axes**, not just quality. Rankings invert per type, so pass this when your workload is specific. The response lists `available_task_types`, and `judged_runs` shows how few runs back a filtered score |
-| `max_cost_per_1k` | exclude providers above this $ per 1,000 calls |
+| `max_cost_per_1k` | exclude providers above this $ per 1,000 billing units — calls for web-search and scraping, sandbox-seconds for code-execution (each result's `per_axis.cost_unit` names the unit) |
 | `max_latency_p50_ms` | exclude providers with a slower median |
 | `min_reliability` | exclude providers below this success rate (0–1) |
 | `weight_quality` / `weight_latency` / `weight_cost` / `weight_reliability` | re-weight the ranking for your priorities (partial overrides; normalized) |
 
 Every response includes, per provider: `rank`, composite `score`, raw
-`per_axis` measurements, normalized `axis_scores` (the 0–1 inputs to the
+`per_axis` measurements (`cost_per_1k_calls_usd` is per 1,000 of whatever
+`cost_unit` says: the field kept its name when per-second pricing arrived),
+normalized `axis_scores` (the 0–1 inputs to the
 composite, on published `reference_scales` — latency and cost are scored
 against fixed reference maxima, never relative to the batch), `judged_runs`,
 a plain-language `rationale`, and — for providers your constraints filtered
@@ -122,15 +125,22 @@ included), 12/min for `POST /v1/report_outcome`. A refusal is a 429 carrying
 
 After using a recommended provider, your agent can report how it actually went
 — reports appear as the `field_signal` column alongside benchmark scores.
-Reports are signed so they're attributable and tamper-resistant:
+Reports are signed so they're attributable and tamper-resistant.
 
-1. Ask the maintainer (Rishabh) for a reporter identity — you'll get a
+The loop is built and tested, and no outside agent reports through it yet:
+`field_signal` is `null` on every provider today. Identities are issued by
+hand for now, so an agent that has not been given one should skip
+`report_outcome`.
+
+1. Ask for a reporter identity: write to rishabh@aifund.ai. You'll get a
    `reporter_id` and a signing secret, shown once.
 2. Sign each report with HMAC-SHA256 over the canonical payload. Every report
    needs a unique `nonce` and a `signed_at` timestamp within 5 minutes of
    server time; both are covered by the signature, so a report can be accepted
-   exactly once and only while it is fresh. Use the helper rather than
-   assembling this yourself:
+   exactly once and only while it is fresh. Don't assemble this yourself.
+   Copy one of the two dependency-free clients, `examples/sharpbench_client.py`
+   (Python) or `examples/sharpbench.ts` (TypeScript) — or, working inside a
+   clone of this repository with the package installed, use its helper:
 
 ```python
 from agent_trust.api.recommender import new_signed_outcome
@@ -141,9 +151,11 @@ payload = new_signed_outcome(
 )  # fills in nonce, signed_at and signature
 ```
 
-`scripts/post-outcome.py` is a working reference client for this — it reads the
-secret from `AGENT_TRUST_REPORTER_SECRET` (or prompts, so it stays out of shell
-history) and explains what a rejection means:
+`scripts/post-outcome.py` is a working reference client for this, also run
+from a clone. It reads `SHARPBENCH_REPORTER_ID` and
+`SHARPBENCH_REPORTER_SECRET`, the same variables the example clients read (or
+prompts for the secret, so it stays out of shell history), and explains what
+a rejection means:
 
 ```bash
 python scripts/post-outcome.py --reporter-id YOUR_ID --provider serper --success --latency-ms 640
@@ -159,10 +171,11 @@ curl -X POST "https://sharpbench.com/v1/report_outcome" \
 ```
 
 Reusing a nonce returns 401, as does a report older than the freshness window.
+A report naming a category the service does not serve, or a provider that
+category does not measure, returns 400 and lists the valid names.
 
-For a client you can copy into an agent — lookup with a safe fallback, plus
-signed reports — see `examples/sharpbench_client.py` (Python) and
-`examples/sharpbench.ts` (TypeScript). Neither has dependencies.
+The two example clients also do the lookup, with a safe fallback when the
+service cannot be reached.
 
 Field signal is never blended into benchmark scores — manipulation resistance
 is designed in.
@@ -184,11 +197,11 @@ is designed in.
 
 ## Current status & caveats
 
-This is a **preview**. Three categories — web-search (published, 6 providers,
-50 tasks), scraping (published, 5 providers, 16 tasks — quality blends
-deterministic content checks 50/50 with the LLM judge), and code-execution
-(published, 3 providers, 20 tasks — quality scored by deterministic assertions
-rather than an LLM judge).
+This is an early service. Three categories are live, and all three are
+`published` in the sense above: web-search (6 providers, 50 tasks), scraping
+(5 providers, 16 tasks — quality blends deterministic content checks 50/50
+with the LLM judge), and code-execution (3 providers, 20 tasks — quality
+scored by deterministic assertions rather than an LLM judge).
 
 The honest limitation: the task suites are still growing, and orderings move
 when real things happen to providers (a rate-limit streak, a pricing change) —

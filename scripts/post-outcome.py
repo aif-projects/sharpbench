@@ -5,9 +5,13 @@ Reports must carry a unique nonce and a fresh timestamp, both covered by the
 signature, so hand-assembling one is easy to get wrong. This is the shape an
 integrating agent should copy.
 
-    export AGENT_TRUST_REPORTER_SECRET=...      # or omit, and be prompted
-    python scripts/post-outcome.py --reporter-id portfolio-agent-1 \
+    export SHARPBENCH_REPORTER_SECRET=...       # or omit, and be prompted
+    python scripts/post-outcome.py --reporter-id my-agent \
         --category web-search --provider serper --success --latency-ms 640
+
+The variables are the ones the clients in examples/ read: SHARPBENCH_URL,
+SHARPBENCH_REPORTER_ID, SHARPBENCH_REPORTER_SECRET. The names this script
+used before, AGENT_TRUST_URL and AGENT_TRUST_REPORTER_SECRET, still work.
 
 Running it twice is *not* a replay — each run mints a fresh nonce, so that is
 two legitimate reports. A replay is the same signed payload sent again, which
@@ -27,10 +31,16 @@ import urllib.request
 DEFAULT_URL = "https://sharpbench.com"
 
 
+def _env(name: str) -> str | None:
+    """SHARPBENCH_<name>, or the AGENT_TRUST_<name> this script read first."""
+    return os.environ.get(f"SHARPBENCH_{name}") or os.environ.get(f"AGENT_TRUST_{name}")
+
+
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    p.add_argument("--url", default=os.environ.get("AGENT_TRUST_URL", DEFAULT_URL))
-    p.add_argument("--reporter-id", required=True)
+    p.add_argument("--url", default=_env("URL") or DEFAULT_URL)
+    reporter_id = _env("REPORTER_ID")
+    p.add_argument("--reporter-id", default=reporter_id, required=reporter_id is None)
     p.add_argument("--category", default="web-search")
     p.add_argument("--provider", required=True)
     outcome = p.add_mutually_exclusive_group(required=True)
@@ -57,7 +67,7 @@ def main() -> int:
         return 1
 
     # Never as a flag: it would land in shell history.
-    secret = os.environ.get("AGENT_TRUST_REPORTER_SECRET") or getpass.getpass(
+    secret = _env("REPORTER_SECRET") or getpass.getpass(
         "Reporter secret (input hidden): "
     )
     if not secret.strip():

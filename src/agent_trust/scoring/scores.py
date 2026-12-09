@@ -32,12 +32,25 @@ class ProviderScore:
     quality: float | None  # mean judged score over ok runs, 0-1
     latency_p50_ms: float | None
     latency_p95_ms: float | None
+    # Dollars per 1,000 billing *units*. The name says calls because every
+    # provider was priced per call when it was published, and clients read the
+    # field by that name; `cost_unit` says what the unit actually is.
     cost_per_1k_calls_usd: float
     reliability: float  # ok / total runs, 0-1
     composite: float | None
     rationale: str
     # normalized 0-1 per-axis scores that feed the composite (None if unjudged)
     axis_scores: dict[str, float | None] | None = None
+    # what one unit of `cost_per_1k_calls_usd` is: call, page, credit, second
+    cost_unit: str = "call"
+
+
+def usd_per_1k(value: float) -> str:
+    """A per-1,000 price as text. Two decimals, except below ten cents, where
+    two decimals cannot tell prices apart: a sandbox costs about $0.03 per
+    1,000 seconds, and a cap of 0.025 once excluded a provider with "cost
+    $0.03/1k exceeds max $0.03/1k"."""
+    return f"${value:.2f}" if value >= 0.1 or value == 0 else f"${value:.4f}"
 
 
 def _reference_scaled(value: float, reference_max: float) -> float:
@@ -106,7 +119,7 @@ def batch_scores(
         rationale = (
             f"quality {_fmt(quality)} over {len(judged)} judged runs; "
             f"p50 latency {_fmt_ms(row['latency_p50_ms'])}; "
-            f"${cost_per_1k:.2f}/1k {unit}s; "
+            f"{usd_per_1k(cost_per_1k)}/1k {unit}s; "
             f"reliability {reliability:.0%} ({row['ok']}/{row['runs']} ok"
             + (f", {row['error']} errors" if row["error"] else "")
             + (f", {row['timeout']} timeouts" if row["timeout"] else "")
@@ -126,6 +139,7 @@ def batch_scores(
                 composite=composite,
                 rationale=rationale,
                 axis_scores=axis_scores,
+                cost_unit=unit,
             )
         )
 

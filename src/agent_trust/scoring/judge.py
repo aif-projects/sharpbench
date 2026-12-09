@@ -683,12 +683,19 @@ def build_judge(category: Category, llm_factory=None) -> Judge:
                 category=category.name,
                 result_schema=category.result_schema,
             )
-        return AnthropicJudge(
-            model=quality.judge_model,
-            prompt_version=quality.judge_prompt_version,
-            category=category.name,
-            result_schema=category.result_schema,
-        )
+        try:
+            return AnthropicJudge(
+                model=quality.judge_model,
+                prompt_version=quality.judge_prompt_version,
+                category=category.name,
+                result_schema=category.result_schema,
+            )
+        except Exception as e:
+            # A profile that names a missing credentials file fails here, in
+            # the client's constructor, before any run is looked at.
+            if _cannot_authenticate(e):
+                raise JudgeUnavailable(str(e)) from e
+            raise
 
     if quality.method == "llm-judge":
         return _llm()
@@ -700,6 +707,32 @@ def build_judge(category: Category, llm_factory=None) -> Judge:
 
 def _supports_batch(judge: Judge) -> bool:
     return getattr(judge, "supports_batch", hasattr(judge, "judge_many"))
+
+
+class JudgeUnavailable(RuntimeError):
+    """The judge itself cannot run: the API has no credentials, or refuses the
+    ones it was given. Not a failure of one run — every run would hit it."""
+
+
+def _cannot_authenticate(error: Exception) -> bool:
+    # A refused key is the library's AuthenticationError, and a broken
+    # credentials profile its CredentialsError (newer releases only). No
+    # credentials at all is a bare TypeError raised before any request is
+    # sent, so that case can only be told by its text. Asking "is
+    # ANTHROPIC_API_KEY set" instead would be wrong: the library also
+    # authenticates from a profile or an identity token, and a check on the
+    # variable would refuse those.
+    kinds = tuple(
+        kind
+        for kind in (
+            anthropic.AuthenticationError,
+            getattr(anthropic, "CredentialsError", None),
+        )
+        if kind is not None
+    )
+    return isinstance(error, kinds) or (
+        "Could not resolve authentication method" in str(error)
+    )
 
 
 def judge_batch(
@@ -724,6 +757,11 @@ def judge_batch(
     to record the rest and say loudly what was missed. A run that fails here is
     simply left unjudged, which `judged_runs` already reports honestly, and a
     later `judge` invocation will retry it.
+
+    The exception is a judge that cannot authenticate before it has judged
+    anything: that raises `JudgeUnavailable` at the first run. Without it, a
+    batch judged with no API key printed one failure per run — 150 lines for
+    the keyless demo — and only then said that every run had failed.
 
     `use_batch_api` sends the whole batch through the judge's `judge_many`
     (the Message Batches API: half price, minutes-to-an-hour latency) when the
@@ -806,6 +844,8 @@ def judge_batch(
                 judgment = judge.judge(task, results, run["started_at"])
                 break
             except Exception as e:
+                if recorded == 0 and _cannot_authenticate(e):
+                    raise JudgeUnavailable(str(e)) from e
                 if attempt == 2:
                     fail(run, f"{type(e).__name__}: {e}")
         if judgment is not None:

@@ -16,6 +16,7 @@ surfaces). Each is fetched from what the brand itself serves — never
 hand-drawn approximations, which misrepresent the mark.
 """
 
+import argparse
 import base64
 from pathlib import Path
 from urllib.request import Request, urlopen
@@ -59,6 +60,14 @@ PROVIDER_LOGOS: dict[str, str] = {
 
 
 def main() -> None:
+    # Parsed even though there is nothing to configure: with no parser,
+    # `--help` ran the script, which fetches fifteen favicons and rewrites a
+    # tracked file.
+    argparse.ArgumentParser(
+        description=__doc__.split("\n")[0],
+        epilog="Takes no options. Fetches one favicon per provider over the"
+        f" network and overwrites {OUT.relative_to(OUT.parents[3])}.",
+    ).parse_args()
     lines = [HEADER]
     for name, domain in DOMAINS.items():
         req = Request(RESOLVER.format(domain=domain), headers={"User-Agent": "Mozilla/5.0"})
