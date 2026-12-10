@@ -966,6 +966,30 @@ def test_about_page_discloses_builder_and_neutrality(db_path):
     assert "/about" in client.get("/llms.txt").text
 
 
+def test_every_served_page_links_to_the_code(db_path):
+    """The public-user review (2026-12-04) found no link to the code on any
+    page: only /llms.txt mentioned it, on a site whose argument is that the
+    numbers can be reproduced. The masthead carries it now, and /about says
+    what the code does and does not let a reader check. The link is the
+    /source redirect, never the git host, so moving the copy stays a change
+    in one place."""
+    client = TestClient(create_app(db_path=db_path, categories_dir=CATEGORIES))
+    for path in ("/", "/?category=web-search", "/about"):
+        page = client.get(path)
+        assert page.status_code == 200, path
+        nav = page.text[page.text.index('<nav class="cats">'):page.text.index("</nav>")]
+        assert '<a href="/source">source</a>' in nav, path
+        assert "github.com/aif-projects" not in page.text, path
+
+    about = " ".join(client.get("/about").text.split())
+    assert '<a href="/source">read the source</a>' in about
+    # the same limit the README states: the code re-runs the benchmark, and
+    # the stored runs behind the live numbers are not out yet
+    assert "archived per batch and not published yet" in about
+    report = " ".join(client.get("/").text.split())
+    assert "that batch's archive, which is not public yet" in report
+
+
 def test_errata_are_disclosed_and_excluded(db_path, monkeypatch):
     """An erratum on the serving batch removes the provider from the ranking
     and says so in the response. A silent absence reads as "not offered",

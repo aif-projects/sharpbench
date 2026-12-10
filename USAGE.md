@@ -121,6 +121,12 @@ limits, per client IP: 120 requests/min across the API (the MCP endpoint
 included), 12/min for `POST /v1/report_outcome`. A refusal is a 429 carrying
 `Retry-After`; health endpoints are never limited.
 
+Requests are logged, on every surface: the path, the parameters documented
+here, the user agent, the referring page and, for MCP, the method, tool and
+client name. Your address is kept only as a salted hash, and the log is never
+an input to a score. The full list is on the
+[about page](https://sharpbench.com/about).
+
 ## Reporting outcomes (the feedback loop)
 
 After using a recommended provider, your agent can report how it actually went

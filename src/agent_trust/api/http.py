@@ -146,8 +146,9 @@ computed from persisted benchmark runs, archived in full per batch.
   reporter identity issued by the operator; without one, do not call it.
 - /mcp — MCP server (streamable HTTP): tools `recommend`, `report_outcome`.
   Agents should prefer this endpoint.
-- GET /about — who builds and runs SharpBench, and how it stays neutral
-  (no provider pays to be listed, ranked, or benchmarked).
+- GET /about — who builds and runs SharpBench, how it stays neutral
+  (no provider pays to be listed, ranked, or benchmarked), and what the
+  service logs about a request: no address, only a salted hash of it.
 - GET /source — the code behind these numbers: harness, task suites and
   judge prompts, Apache-2.0. Redirects to the public repository.
 - Rate limits, per client IP: 120 requests/min (12/min for
@@ -404,8 +405,8 @@ def create_app(
 
     @app.get("/about", response_class=HTMLResponse)
     def about():
-        """Who builds and runs this, how the numbers are made, how
-        corrections work. The audience that decides whether a ranking is
+        """Who builds and runs this, how the numbers are made, what the
+        service logs, how corrections work. The audience that decides whether a ranking is
         trusted asks these questions first — the page exists so the answers
         are stated rather than inferred."""
         from agent_trust.reporting.html_report import render_about

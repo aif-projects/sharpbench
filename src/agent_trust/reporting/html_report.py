@@ -265,6 +265,11 @@ def _nav_html(current: str, siblings: list[dict[str, Any]] | None) -> str:
         )
     about_attr = ' aria-current="page"' if current == "about" else ""
     links.append(f'<a href="/about"{about_attr}>about</a>')
+    # The code that produces the numbers, one click from every page: a
+    # ranking that says it is reproducible has to show where. `/source`,
+    # never the git host, so the redirect stays the one place that address
+    # lives. No page linked to it before, which left the claim unbacked.
+    links.append('<a href="/source">source</a>')
     # The page's primary action, one click from the top of every page. It
     # replaced a copyable install command on the landing view (declutter
     # pass, 2026-11-24): five blocks had piled up between the answer and the
@@ -1093,7 +1098,8 @@ __HEROFOOT__
   <section id="audit-trail">
     <h2>Judge reasoning — the audit trail</h2>
     <p class="hint">Every quality score links to a stored judgment, and every judgment
-      to a raw run kept in that batch's archive. Hardest task types and tasks first.</p>
+      to a raw run kept in that batch's archive, which is not public yet.
+      Hardest task types and tasks first.</p>
     <div id="reasoning"></div>
   </section>
 
@@ -2379,6 +2385,9 @@ _ABOUT_CSS = r"""
   .about h2 { font-size: 16px; margin: 34px 0 8px; }
   .about p { color: var(--ink-2); margin: 10px 0; }
   .about p b { color: var(--ink); }
+  /* the type-size tokens belong to the report template, not the shared
+     chrome, so this is relative to the paragraph it sits in */
+  .about code { font-family: var(--mono); font-size: 0.9em; }
 """
 
 _ABOUT_BODY = r"""
@@ -2409,6 +2418,31 @@ _ABOUT_BODY = r"""
     scores. This separation is manipulation resistance by construction. Each
     category carries its caveats and a maturity label; <i>preview</i> means we
     would not yet defend the ordering.</p>
+  <p>The harness, the task suites and the judge prompts are <b>public</b>
+    under Apache-2.0: <a href="/source">read the source</a>. They let you
+    re-run the benchmark. The raw runs behind the live numbers are archived
+    per batch and not published yet, so the code does not yet let you audit
+    our stored runs.</p>
+
+  <h2>What the service logs</h2>
+  <p>Every request the service answers is logged, whether to a page, the
+    API, the MCP endpoint or a file such as <code>/llms.txt</code>; health
+    checks are not. A row holds the time, the request's method, host and
+    path, the response status and how long it took, the user agent and what
+    kind of client it looks like (a browser, a crawler, an agent), and the
+    referring page. Query parameters are kept only from a fixed list:
+    category, task type, the constraints and weights, and campaign tags. For
+    an MCP call the log also holds the protocol method, the tool name, the
+    same listed arguments, and the name the client declares.
+    <b>Your address is stored only as a salted hash</b>, enough to count
+    distinct callers without keeping addresses; that is pseudonymous, not
+    anonymous. Requests for paths the service does not serve are counted and
+    not stored.</p>
+  <p>The log exists to count use — how many agents ask, and for what — and
+    is <b>never an input to any score</b>. Nothing deletes it on a schedule.
+    The service sets no cookies, and its pages load nothing from other
+    sites. The company that hosts the service keeps its own access log,
+    separately from this one.</p>
 
   <h2>Corrections</h2>
   <p>If we benchmarked your service against a misconfiguration or a stale
@@ -2429,8 +2463,9 @@ _ABOUT_BODY = r"""
 
 def render_about(siblings: list[dict[str, Any]] | None) -> str:
     """The disclosure page: who builds and runs this, how the numbers are
-    made, how corrections work. Served-only — like the nav, it takes the
-    siblings list so its masthead links back to the category pages.
+    made, where the code is, what the service logs, how corrections work.
+    Served-only — like the nav, it takes the siblings list so its masthead
+    links back to the category pages.
 
     Same chrome as the report on purpose: the page's argument is that the
     service is a measurement instrument, so it has to look like the

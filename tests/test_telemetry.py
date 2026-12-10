@@ -8,6 +8,7 @@ agent number, and a telemetry failure never costs a request.
 """
 
 import json
+import re
 import sqlite3
 from pathlib import Path
 
@@ -18,6 +19,7 @@ from agent_trust.api import telemetry
 from agent_trust.api.http import create_app
 from agent_trust.api.telemetry import classify_client, parse_mcp_body
 from test_api import db_path  # noqa: F401 — the judged mock-batch fixture
+from test_reporting import EXTERNAL_REFERENCE
 
 REPO_ROOT = Path(__file__).parent.parent
 CATEGORIES = REPO_ROOT / "categories"
@@ -380,3 +382,115 @@ def test_stats_count_agents_and_humans_and_nothing_else(served):
         3, 2, 1, 1,
     )
     assert stats["window"]["first_recorded"] is not None
+
+
+# -- what the about page says is logged ---------------------------------------
+
+# The phrase on /about that covers each column of the request log. A column
+# missing from this table fails the test below, so the log cannot grow a field
+# the page does not name. None marks the row number, which says nothing about
+# the caller.
+_DISCLOSED = {
+    "id": None,
+    "ts": "the time",
+    "surface": "whether to a page, the API, the MCP endpoint or a file",
+    "method": "the request's method, host and path",
+    "path": "the request's method, host and path",
+    "host": "the request's method, host and path",
+    "status": "the response status",
+    "duration_ms": "how long it took",
+    "client_class": "what kind of client it looks like",
+    "client_name": "the name the client declares",
+    "source": "stored only as a salted hash",
+    "user_agent": "the user agent",
+    "referrer": "the referring page",
+    "category": "category, task type",
+    "task_type": "category, task type",
+    "params": "only from a fixed list",
+    "mcp_method": "the protocol method",
+    "mcp_tool": "the tool name",
+}
+
+# The page names the stored parameters as four groups, not key by key.
+_DISCLOSED_PARAMS = {
+    "category": {"category"},
+    "task type": {"task_type"},
+    "the constraints and weights": set(telemetry._CONSTRAINT_KEYS),
+    "campaign tags": {"utm_source", "utm_medium", "utm_campaign", "ref"},
+}
+
+
+def _about_text(client):
+    page = client.get("/about")
+    assert page.status_code == 200
+    return " ".join(re.sub(r"<[^>]+>", "", page.text).split())
+
+
+def test_the_about_page_names_everything_the_request_log_keeps(served):
+    """The public-user review (2026-12-04) found request logging disclosed
+    nowhere a visitor reads, while this module was public and said what it
+    kept. The page now says it, and this holds the page to the schema: a new
+    column, or a new stored parameter, fails here until the page names it."""
+    app, _ = served
+    conn = sqlite3.connect(":memory:")
+    conn.executescript(telemetry._SCHEMA)
+    columns = {row[1] for row in conn.execute("PRAGMA table_info(requests)")}
+    conn.close()
+    assert columns == set(_DISCLOSED), (
+        "the request log's columns changed: say what the new one holds on"
+        " /about (reporting/html_report.py) and add it to _DISCLOSED"
+    )
+
+    grouped = set().union(*_DISCLOSED_PARAMS.values())
+    assert set(telemetry.PARAM_KEYS) == grouped, (
+        "the stored parameters changed: /about names them as four groups"
+    )
+
+    with TestClient(app) as client:
+        text = _about_text(client)
+    for column, phrase in _DISCLOSED.items():
+        if phrase is not None:
+            assert phrase in text, f"/about no longer covers {column!r}: {phrase!r}"
+    for phrase in _DISCLOSED_PARAMS:
+        assert phrase in text, phrase
+    # what the log leaves out, and the two sentences a reader may not like
+    assert "health checks are not" in text
+    assert telemetry.SKIP_PATHS == {"/health", "/healthz"}
+    assert "counted and not stored" in text
+    assert "never an input to any score" in text
+    assert "pseudonymous, not anonymous" in text
+    assert "Nothing deletes it on a schedule" in text
+
+
+def test_the_service_sets_no_cookies_and_its_pages_fetch_nothing_elsewhere(served):
+    """Two sentences on /about that are true only while nobody adds a font,
+    an analytics snippet or a session: checked on what is served, not on the
+    template. The canonical link names this site's own address and fetches
+    nothing, so it is set aside before the scan."""
+    app, _ = served
+    with TestClient(app) as client:
+        pages = [
+            client.get(path, headers=BROWSER)
+            for path in ("/", "/?category=web-search", "/about")
+        ]
+        others = [
+            client.get("/v1/recommend", headers=BROWSER),
+            client.get("/llms.txt", headers=BROWSER),
+            client.post(
+                "/mcp",
+                json=_rpc("tools/call", {"name": "recommend", "arguments": {}}),
+                headers=MCP_HEADERS,
+            ),
+        ]
+    for response in pages + others:
+        assert response.status_code == 200, response.url
+        assert "set-cookie" not in response.headers, response.url
+    for page in pages:
+        html = re.sub(r'<link rel="canonical"[^>]*>', "", page.text)
+        found = EXTERNAL_REFERENCE.search(html)
+        assert not found, (
+            f"{page.url} references another site:"
+            f" {html[found.start() - 40:found.end() + 40]!r}"
+            if found
+            else ""
+        )
