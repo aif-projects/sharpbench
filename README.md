@@ -38,9 +38,13 @@ curl "https://sharpbench.com/v1/recommend?max_cost_per_1k=2&weight_latency=0.5"
 ```
 
 **Or just look:** the [live ranking](https://sharpbench.com)
-has weight sliders — hit the "Quality-first" preset and watch the #1 spot
-change hands. That's the whole thesis in one interaction: *the right provider
-depends on your constraints, and we can tell you which one it is.*
+has weight sliders and three presets beside the published weights:
+"Quality-first", "Cost-sensitive" and "Latency-sensitive". Pick one and the
+page re-scores every provider at those weights. Which preset moves the #1
+spot depends on the night's numbers; on 2026-12-09 at least one did in each
+of the three categories. That's the whole thesis in one interaction: *the
+right provider depends on your constraints, and we can tell you which one it
+is.*
 
 ### Ask for your workload, not the average one
 
