@@ -59,6 +59,21 @@ caveats:
      minority that probe environment limits (network egress, image contents,
      process primitives). The per-task heatmap shows exactly which checks
      separate the field."
+  # Added 2026-12-11. From 2026-08-04 the egress block was written up as the
+  # way Daytona ships; its documentation makes it a property of the account's
+  # billing tier, and nothing on the page said which tier is measured. The
+  # sentence is conditional on the pattern on purpose (the pinned-prose rule
+  # above): if the account's tier changes, it stops applying instead of
+  # contradicting the heatmap.
+  - "Daytona's network results depend on account tier — Daytona applies
+     network limits by the organization's billing tier. Its documentation
+     (read 2026-12-11) restricts Tiers 1 and 2 to an allowlist of essential
+     services, package registries and git hosts among them, and gives Tiers 3
+     and 4 full internet access by default. The adapter sets no network
+     options, so where daytona fails the general-egress tasks while passing
+     the package-index task, that pattern is the documented restricted-tier
+     policy and describes this benchmark's account, not every Daytona
+     account. A full-access tier has not been measured."
 scoring:
   quality:
     method: rubric-checks    # deterministic assertions; no LLM judge runs

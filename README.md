@@ -30,6 +30,17 @@ Then ask, in any project:
 > *"Use sharpbench: which web-search provider should I use if I care most
 > about latency? My budget is $2 per 1,000 calls."*
 
+**Or install the skill** (any agent that reads
+[Agent Skills](https://agentskills.io); no MCP setup):
+
+```bash
+npx skills add aif-projects/sharpbench
+```
+
+The skill, [`skills/sharpbench/SKILL.md`](skills/sharpbench/SKILL.md), tells
+the agent when to ask, which constraints to send for what you said, and how
+to read the answer, including when two ranks are a tie.
+
 **Or hit the API directly** (CORS-open, so browser-based agents can call it
 too; rate limited at 120 req/min per IP):
 
@@ -174,11 +185,13 @@ in November 2026.) Quality is scored by deterministic assertions
 (did the program's expected output come back), latency covers the full
 create→execute→teardown lifecycle an agent pays for, and cost is per measured
 sandbox-second. Twenty tasks separate the field in ways a usage leaderboard
-can't express — and the separating finding is deterministic, reproduced
-nightly: one provider's egress is an *allowlist* (PyPI and GitHub reachable,
-the open web blocked, and a stdlib multiprocessing pool hangs outright).
-Environment facts like this — not marketed cold-start numbers — are what
-decide assessed quality here.
+can't express — and the separating findings are deterministic, reproduced
+nightly: on the account tier measured, one provider's egress is an
+*allowlist* (PyPI and GitHub reachable, the open web blocked; its
+documentation gives higher tiers full internet access, which is not
+measured here), and a stdlib multiprocessing pool hangs outright on the
+same provider. Environment facts like this — not marketed cold-start
+numbers — are what decide assessed quality here.
 
 ## Close the loop
 

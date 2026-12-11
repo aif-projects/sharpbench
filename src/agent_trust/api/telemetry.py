@@ -573,6 +573,12 @@ def stats(db_path: str | Path, days: int = 7, own_hosts: Iterable[str] = ()) -> 
                 "by_surface": counted("surface", _AGENT_CALL),
                 "by_category": counted("category", _AGENT_CALL),
                 "by_task_type": counted("task_type", _AGENT_CALL),
+                # The agent skill adds `ref=skill` to its request, which is
+                # how a call made through it is told from any other script.
+                "by_ref": counted(
+                    "json_extract(params, '$.ref')",
+                    f"{_AGENT_CALL} AND json_extract(params, '$.ref') IS NOT NULL",
+                ),
                 "with_constraints": conn.execute(
                     f"SELECT COUNT(*) FROM requests WHERE ts >= ? AND {_AGENT_CALL}"
                     " AND ("

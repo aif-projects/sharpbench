@@ -41,6 +41,23 @@ prompt:
 > Before choosing a web-search provider, call the sharpbench `recommend` tool
 > with your cost/latency constraints and use the top-ranked provider.
 
+### Or install the skill
+
+For an agent that reads [Agent Skills](https://agentskills.io), one command
+and no MCP setup:
+
+```bash
+npx skills add aif-projects/sharpbench
+```
+
+The skill, [`skills/sharpbench/SKILL.md`](skills/sharpbench/SKILL.md), is the
+standing instruction above written out in full: when to ask, which parameters
+to send for what the user said, how to read the answer, and what to tell the
+user when two ranks are tied. It calls `GET /v1/recommend` (see "Plain HTTP"
+below) and adds `ref=skill`, a campaign tag the request log keeps so that
+calls made through the skill can be counted. The tag changes nothing in the
+answer.
+
 ### The `recommend` tool
 
 | Parameter | Meaning |
@@ -67,9 +84,10 @@ Each result also carries `stability`: its composite recomputed for every
 batch in the served window (`stability_window` states the sample) *at your
 requested weights*, with a `composite_range` and a `separated_from_next`
 verdict. `true` means this provider's worst batch still beat the next rank's
-best — the ordering held on every night measured. `false` means the pair
-trade places across batches: treat them as tied rather than switching
-providers on the strength of it. Both are `null` until at least two batches
+best — the ordering held on every night measured. `false` means the two
+ranges overlap, so the window does not resolve the order, even if one led on
+most nights: treat them as tied rather than switching providers on the
+strength of it. Both are `null` until at least two batches
 exist.
 
 Rarely, the response carries an `errata` field (otherwise `null`): published

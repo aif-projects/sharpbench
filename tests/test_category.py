@@ -148,6 +148,13 @@ def test_shipped_categories_declare_their_publication_state():
     # on the measured noise floor, Rishabh's call)
     code_execution = load_category(REPO_ROOT / "categories" / "code-execution.yaml")
     assert code_execution.maturity == "published" and code_execution.caveats
+    # daytona's egress block is its restricted account tiers' policy, not
+    # every account's (its documentation, read 2026-12-11); while the
+    # network tasks are scored on such an account the page must say so
+    assert any(
+        "daytona" in c.lower() and "tier" in c.lower()
+        for c in code_execution.caveats
+    )
     assert any("latency" in c.lower() for c in web_search.caveats)
 
 

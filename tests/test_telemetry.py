@@ -319,7 +319,7 @@ def test_stats_count_agents_and_humans_and_nothing_else(served):
     with TestClient(app) as client:
         # agent-originated: a script, an assistant fetcher, and an MCP tool call
         client.get(
-            "/v1/recommend?category=scraping&task_type=article&max_cost_per_1k=5",
+            "/v1/recommend?category=scraping&task_type=article&max_cost_per_1k=5&ref=skill",
             headers={"User-Agent": "python-httpx/0.28.1"},
         )
         client.get("/v1/recommend", headers={"User-Agent": "ChatGPT-User/1.0"})
@@ -364,6 +364,8 @@ def test_stats_count_agents_and_humans_and_nothing_else(served):
     assert {c["value"]: c["calls"] for c in agent["by_surface"]} == {"api": 2, "mcp": 1}
     assert {c["value"]: c["calls"] for c in agent["by_category"]} == {"scraping": 1, "(default)": 2}
     assert agent["with_constraints"] == 1
+    # only the call that carried a tag is counted under one
+    assert {c["value"]: c["calls"] for c in agent["by_ref"]} == {"skill": 1}
 
     assert stats["mcp"]["sessions"] == 1
     assert stats["mcp"]["clients"][0]["value"] == "cursor/1.2"
