@@ -1,0 +1,15 @@
+{
+  "name": "sharpbench",
+  "owner": {
+    "name": "SharpBench",
+    "url": "https://sharpbench.com"
+  },
+  "description": "The SharpBench plugin: one skill that picks a web search API, a web scraping API or a code-execution sandbox from nightly benchmark measurements.",
+  "plugins": [
+    {
+      "name": "sharpbench",
+      "source": "./skills",
+      "description": "Picks a web search API, a web scraping API or a code-execution sandbox from nightly benchmark measurements, under your own budget, latency limit, priorities and task type."
+    }
+  ]
+}

@@ -41,6 +41,13 @@ The skill, [`skills/sharpbench/SKILL.md`](skills/sharpbench/SKILL.md), tells
 the agent when to ask, which constraints to send for what you said, and how
 to read the answer, including when two ranks are a tie.
 
+In Claude Code the same skill installs as a plugin:
+
+```
+/plugin marketplace add aif-projects/sharpbench
+/plugin install sharpbench@sharpbench
+```
+
 **Or hit the API directly** (CORS-open, so browser-based agents can call it
 too; rate limited at 120 req/min per IP):
 

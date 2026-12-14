@@ -58,6 +58,18 @@ below) and adds `ref=skill`, a campaign tag the request log keeps so that
 calls made through the skill can be counted. The tag changes nothing in the
 answer.
 
+In Claude Code the same skill installs as a plugin, from the marketplace file
+in the repository:
+
+```
+/plugin marketplace add aif-projects/sharpbench
+/plugin install sharpbench@sharpbench
+```
+
+[`skills/README.md`](skills/README.md) is the plugin's own page: what it
+runs (nothing), the one request it sends, and each parameter that request can
+carry.
+
 ### The `recommend` tool
 
 | Parameter | Meaning |
