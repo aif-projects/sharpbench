@@ -28,6 +28,7 @@ from agent_trust.providers.sandboxes import (
 )
 from agent_trust.providers.serper import SerperAdapter
 from agent_trust.providers.tavily import TavilyAdapter
+from agent_trust.providers.tinyfish import TinyFishAdapter
 
 # One flat registry across categories — provider names are globally unique, and
 # the category YAML decides which ones it runs.
@@ -43,6 +44,9 @@ REGISTRY: dict[str, type[ProviderAdapter]] = {
     # registered, in no category: one row per provider, and the runner
     # cannot pace its 2 QPS limit (see the adapter)
     "octen-premier": OctenPremierAdapter,
+    # registered, in no category until the web-search suite has been
+    # trialled from the benchmark host
+    "tinyfish": TinyFishAdapter,
     # scraping
     "firecrawl": FirecrawlAdapter,
     "jina": JinaAdapter,
